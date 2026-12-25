@@ -77,7 +77,7 @@ const MISSOES = {
   slime:{ vila:'pedralva', alvo:'slime', n:4, ouro:50, texto:'Gosma nos canteiros da praça' }, goblin:{ vila:'pedralva', alvo:'goblin', n:3, ouro:60, texto:'Ladrões de galinha no campo' }, lagarto:{ vila:'pedralva', alvo:'lagarto', n:3, ouro:70, texto:'Lagartos assustam os viajantes' },
   caranguejo:{ vila:'concha', alvo:'caranguejo', n:3, ouro:90, texto:'Pinças rasgando as redes' }, caramujo:{ vila:'concha', alvo:'caramujo', n:3, ouro:80, texto:'Caramujos furando os barcos' },
   javali:{ vila:'samambaia', alvo:'javali', n:3, ouro:90, texto:'Javalis reviram as hortas' }, bando:{ vila:'samambaia', alvo:'goblin', n:4, ouro:80, texto:'Um bando de goblins na trilha' },
-  esqueleto:{ vila:'cascalho', alvo:'esqueleto', n:3, ouro:110, texto:'Ossos que andam nas ruínas' }, arqueiro:{ vila:'cascalho', alvo:'arqueiro', n:3, ouro:110, texto:'Flechas vindas do nada na serra' },
+  esqueleto:{ vila:'cascalho', alvo:'esqueleto', n:3, ouro:160, texto:'Ossos que andam nas ruínas' }, arqueiro:{ vila:'cascalho', alvo:'arqueiro', n:3, ouro:160, texto:'Flechas vindas do nada na serra' },
 };
 const aceitar = (sv, id) => MISSOES[id] && !(id in sv.missoes) && Object.keys(sv.missoes).length < 3 ? (sv.missoes[id] = 0, true) : false;
 // Conta os monstros vencidos e devolve só as missões que andaram.
@@ -139,14 +139,14 @@ const ECOS = {
 };
 
 const INIMIGOS = {
-  slime:       { nome:'Slime', vel:7, hp:120, atk:20, def:.05, escudo:2, fraco:['fogo','raio'], xp:8, ouro:8 },
-  goblin:      { nome:'Goblin', vel:12, hp:150, atk:23, def:.05, escudo:2, fraco:['lamina','fogo'], xp:10, ouro:12 },
-  lagarto:     { nome:'Lagarto do Brejo', vel:13, hp:190, atk:28, def:.08, escudo:3, fraco:['vento','agua'], xp:14, ouro:14 },
-  javali:      { nome:'Javali do Mato', vel:10, hp:220, atk:31, def:.1, escudo:3, fraco:['fogo','lamina'], xp:16, ouro:16 },
-  caramujo:    { nome:'Caramujo', vel:6, hp:210, atk:28, def:.25, escudo:3, fraco:['fogo','raio'], xp:15, ouro:15 },
-  caranguejo:  { nome:'Caranguejo da Areia', vel:8, hp:230, atk:32, def:.18, escudo:3, fraco:['raio','impacto'], xp:17, ouro:18 },
-  esqueleto:   { nome:'Cavaleiro Esqueleto', vel:10, hp:250, atk:34, def:.14, escudo:4, fraco:['agua','luz','impacto'], xp:20, ouro:22 },
-  arqueiro:    { nome:'Arqueiro Esqueleto', vel:12, hp:200, atk:33, def:.05, escudo:3, fraco:['luz','vento'], xp:19, ouro:21 },
+  slime:       { nome:'Slime', nv:1, vel:7, hp:120, atk:20, def:.05, escudo:2, fraco:['fogo','raio'], xp:12, ouro:8 },
+  goblin:      { nome:'Goblin', nv:2, vel:12, hp:150, atk:23, def:.05, escudo:2, fraco:['lamina','fogo'], xp:15, ouro:12 },
+  lagarto:     { nome:'Lagarto do Brejo', nv:3, vel:13, hp:190, atk:28, def:.08, escudo:3, fraco:['vento','agua'], xp:21, ouro:14 },
+  javali:      { nome:'Javali do Mato', nv:5, vel:10, hp:230, atk:33, def:.1, escudo:3, fraco:['fogo','lamina'], xp:30, ouro:20 },
+  caramujo:    { nome:'Caramujo', nv:4, vel:6, hp:210, atk:28, def:.25, escudo:3, fraco:['fogo','raio'], xp:24, ouro:16 },
+  caranguejo:  { nome:'Caranguejo da Areia', nv:4, vel:8, hp:230, atk:32, def:.18, escudo:3, fraco:['raio','impacto'], xp:26, ouro:18 },
+  esqueleto:   { nome:'Cavaleiro Esqueleto', nv:8, vel:10, hp:560, atk:70, def:.14, escudo:4, fraco:['agua','luz','impacto'], xp:52, ouro:34 },
+  arqueiro:    { nome:'Arqueiro Esqueleto', nv:8, vel:12, hp:450, atk:67, def:.05, escudo:3, fraco:['luz','vento'], xp:50, ouro:32 },
   javalirei:   { nome:'Rei Javali', vel:12, hp:900, atk:50, def:.12, escudo:5, fraco:['fogo','lamina'], xp:60, ouro:120 },
   caranguejorei:{ nome:'Couraça-mãe', vel:10, hp:960, atk:52, def:.2, escudo:5, fraco:['raio','impacto'], xp:60, ouro:120 },
   armadurarei: { nome:'Capitão Oco', vel:13, hp:940, atk:53, def:.14, escudo:5, fraco:['agua','luz'], xp:60, ouro:120 },
@@ -211,12 +211,24 @@ function ganharXp(sv, n, caidos = []) {
 }
 const descansar = sv => { sv.hp = {}; sv.pm = {}; sv.pocao = 3; };
 
+// Nível recomendado do monstro contra a média do grupo. Chefe ainda não tem nível: fica branco e sem ajuste.
+const nivelGrupo = sv => { const n = Object.values(sv.nv || {}); return n.length ? Math.round(n.reduce((a, b) => a + b, 0) / n.length) : 1; };
+// d = níveis que o monstro tem a mais. forca multiplica vida e ataque; xp multiplica a experiência.
+function perigo(id, sv) {
+  const nv = INIMIGOS[id].nv, d = nv ? nv - nivelGrupo(sv) : 0;
+  if (d >= 5) return { nv, d, cor:'vermelho', forca:1 + .25 * d, xp:1 + .1 * d };
+  if (d >= 2) return { nv, d, cor:'amarelo', forca:1 + .1 * d, xp:1 + .05 * d };
+  if (d <= -3) return { nv, d, cor:'verde', forca:1, xp:Math.max(.2, .5 + .1 * (d + 3)) };
+  return { nv, d, cor:'branco', forca:1, xp:1 };
+}
+const xpDe = (def, sv) => def.inimigos.reduce((s, i) => s + Math.max(1, Math.round(INIMIGOS[i].xp * perigo(i, sv).xp)), 0);
 function novaBatalha(def, sv = {}, rnd = Math.random) {
   const u = Object.keys(HEROIS).map(id => heroi(id, sv)), conta = {};
   def.inimigos.forEach((id, n) => {
     const d = INIMIGOS[id], rep = def.inimigos.filter(x => x === id).length > 1;
     conta[id] = (conta[id] || 0) + 1;
-    u.push({ ...d, id:id+n, arte:d.arte || id, lado:'i', nome:d.nome + (rep ? ' ' + 'AB'[conta[id]-1] : ''), max:d.hp, escudoMax:d.escudo, visto:[], passo:0 });
+    const p = perigo(id, sv), hp = Math.round(d.hp * p.forca);
+    u.push({ ...d, hp, atk:Math.round(d.atk * p.forca), cor:p.cor, id:id+n, arte:d.arte || id, lado:'i', nome:d.nome + (rep ? ' ' + 'AB'[conta[id]-1] : ''), max:hp, escudoMax:d.escudo, visto:[], passo:0 });
   });
   u.forEach(x => x.t = 100 / x.vel * (.7 + rnd() * .3));
   return { u, rnd, invoca:20, pocao:sv.pocao ?? 3 };
@@ -312,4 +324,4 @@ function agirInimigo(b, a) {
   a.t += 100 / a.vel;
   return ev;
 }
-if (typeof module !== 'undefined') module.exports = { ATR, ITENS, TIPO_ITEM, ESPACOS, EQ_INICIAL, GRUPO_TREINO, espacosDe, serve, donoDe, equipar, receber, premio, moedas, ganharOuro, aVenda, comprar, CURSOS, aprender, MISSOES, aceitar, contarMissoes, entregar, tecnicasDe, sortear, xpPara, GOLPES_INI, TIPOS, SKILLS, ECOS, INIMIGOS, ZONAS, FIXAS, TREINO, HEROIS, heroi, vivosTodos, ganharXp, descansar, guardar, fugir, novaBatalha, vivos, acha, fila, fim, proximo, agir, agirInimigo, pode };
+if (typeof module !== 'undefined') module.exports = { ATR, ITENS, TIPO_ITEM, ESPACOS, EQ_INICIAL, GRUPO_TREINO, espacosDe, serve, donoDe, equipar, receber, premio, moedas, ganharOuro, aVenda, comprar, CURSOS, aprender, MISSOES, aceitar, contarMissoes, entregar, tecnicasDe, nivelGrupo, perigo, xpDe, sortear, xpPara, GOLPES_INI, TIPOS, SKILLS, ECOS, INIMIGOS, ZONAS, FIXAS, TREINO, HEROIS, heroi, vivosTodos, ganharXp, descansar, guardar, fugir, novaBatalha, vivos, acha, fila, fim, proximo, agir, agirInimigo, pode };

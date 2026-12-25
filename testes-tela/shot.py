@@ -104,7 +104,8 @@ async def main(w,h,ate=99,de=0,salvo=None):
                     if rnd:break
                 print("  venceu",et["id"],t)
                 if et["id"]=="dragao":
-                    await pg.wait_for_selector("#vai")
+                    await pg.wait_for_selector("#vai, #dir")
+                    if await pg.query_selector("#dir"):print("PERDEU para o dragao e voltou ao mapa, sem travar");break
                     for _ in range(9):
                         if await pg.query_selector("#vai"):await pg.click("#vai");await pg.wait_for_timeout(1100);await S("x_mordrake") if _==1 else None
                     print((await pg.inner_text("#painel"))[:60].replace("\n"," "));break
