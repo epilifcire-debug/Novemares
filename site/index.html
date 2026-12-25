@@ -89,23 +89,23 @@ a{color:inherit}
 </style>
 <section id="painel"><p class="dica">Abrindo os portões…</p></section>
 </main>
-<script src="engine.js?v=0.8.0"></script>
-<script src="ilha.js?v=0.8.0"></script>
-<script src="mapa.js?v=0.8.0"></script>
+<script src="engine.js?v=0.9.0"></script>
+<script src="ilha.js?v=0.9.0"></script>
+<script src="mapa.js?v=0.9.0"></script>
 <script>
 {
-const VERSAO='v0.8.0', $=s=>document.querySelector(s), painel=$('#painel'), cx=$('#tela').getContext('2d');
+const VERSAO='v0.9.0', $=s=>document.querySelector(s), painel=$('#painel'), cx=$('#tela').getContext('2d');
 const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PE=`<p class="pe"><a href="https://www.efcsys.com">by: efcsys</a><br>${VERSAO}</p>`;
 
 /* ---------- arte ---------- */
-const ART={livia:[112,92,6,2],livia2:[112,92,6,2],ravi:[112,92,6,2],ravi2:[112,92,6,2],'r-murilo':0,'r-livia':0,'r-ravi':0,'r-murilo-rosto':0,'r-livia-rosto':0,'r-ravi-rosto':0,murilo:[112,92,6,2],murilo2:[112,92,6,2],javali:[159,118,1],caranguejo:[189,121,1],armadura:[135,151,1],dragao:[225,203,1],coruja:[240,120,8],mordrake:[217,205,1],anda:[36,34,3,2],anda2:[36,34,3,2],gente:[32,32,15],tarde:0,noite:0,praia:0,floresta:0,serra:0,gruta:0,ilha:0,'ilha-dados':0};
+const ART={livia:[112,92,6,2],livia2:[112,92,6,2],ravi:[112,92,6,2],ravi2:[112,92,6,2],'r-murilo':0,'r-livia':0,'r-ravi':0,'r-murilo-rosto':0,'r-livia-rosto':0,'r-ravi-rosto':0,murilo:[112,92,6,2],murilo2:[112,92,6,2],javali:[159,118,1],caranguejo:[189,121,1],armadura:[135,151,1],dragao:[225,203,1],coruja:[240,120,8],mordrake:[217,205,1],anda:[36,34,3,2],anda2:[36,34,3,2],corre:[36,34,3,2],corre2:[36,34,3,2],gente:[32,32,15],tarde:0,noite:0,praia:0,floresta:0,serra:0,gruta:0,ilha:0,'ilha-dados':0};
 const ROSTO={livia:[86,60,48],ravi:[90,58,48],murilo:[88,56,50],javali:[2,34,52],caranguejo:[56,24,66],armadura:[43,0,48],dragao:[8,14,74],mordrake:[84,12,50]};
 for(const k of['livia','ravi','murilo'])ROSTO[k+'2']=ROSTO[k];
 const img={}, branco={};
 let andou=0;
-const pega=(k,vez=0)=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{img[k]=i;andou++;progresso();ok()};i.onerror=()=>vez<3?setTimeout(()=>pega(k,vez+1).then(ok,no),500*2**vez):no(Error(k));i.src=`art/${k}.${k.startsWith('r-')?'webp':'png'}?v=0.8.0${vez?'&r='+vez:''}`});
+const pega=(k,vez=0)=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{img[k]=i;andou++;progresso();ok()};i.onerror=()=>vez<3?setTimeout(()=>pega(k,vez+1).then(ok,no),500*2**vez):no(Error(k));i.src=`art/${k}.${k.startsWith('r-')?'webp':'png'}?v=0.9.0${vez?'&r='+vez:''}`});
 const progresso=()=>{const p=$('#painel progress');if(p)p.value=andou};
 // só desiste se ficar 30 s sem chegar nada
 const carrega=Promise.race([new Promise((_,no)=>{let a=-1;const t=setInterval(()=>{if(andou===Object.keys(ART).length)clearInterval(t);else if(andou===a){clearInterval(t);no(Error('parou'))}a=andou},30000)}),Promise.all(Object.keys(ART).map(k=>pega(k)))]).then(()=>{for(const k in ART)if(ART[k]){const i=img[k],c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);branco[k]=c}});
@@ -248,7 +248,7 @@ function desMapa(s,dt){const t=!livreAndar&&vaga;let X,Y;if(t){X=MW/2-160+Math.s
  if(livreAndar&&modo==='mapa')passeio(dt);
  const L=[];for(const g of GENTES)L.push([g.y,()=>{sombra(g.x-X,g.y-Y,8);const i=PESSOAS[g.id].i;noMapa(img.gente,i*32,0,32,32,g.x,g.y+(calmo?0:Math.sin(s*2.4+i)>.75?-1:0),X,Y,4);if(pertoDe?.id===g.id){cx.fillStyle='#1a1028';cx.fillRect(g.x-X-8,g.y-Y-42,17,11);cx.fillRect(g.x-X-2,g.y-Y-31,5,3);cx.fillStyle='#fff6e3';cx.fillRect(g.x-X-7,g.y-Y-41,15,9);cx.fillStyle='#8a2c3e';for(const k of[-4,0,4])cx.fillRect(g.x-X+k-1,g.y-Y-37,2,2)}}]);
  for(const m of MONSTROS)if(!sv.feitos[m.id])L.push([m.y,()=>{const c=monMini[m.id];sombra(m.x-X,m.y-Y,c.width*.36);noMapa(c,0,0,c.width,c.height,m.x,m.y+(calmo?0:Math.round(Math.sin(s*3+m.x)*1.2)),X,Y,2)}]);
- if(!t)L.push([sv.y,()=>{sombra(sv.x-X,sv.y-Y,8);const q=passo2>0?Math.floor(caminho/(rapido?11:8))%4:3,f=[1,0,2,0][q];noMapa(img[sv.evo.murilo?'anda2':'anda'],f*36,lado*34,36,34,sv.x,sv.y-(q%2||calmo?0:rapido?2:1),X,Y,2,2)}]);
+ if(!t)L.push([sv.y,()=>{sombra(sv.x-X,sv.y-Y,8);const q=passo2>0?Math.floor(caminho/(rapido?11:8))%4:3,f=[1,0,2,0][q];noMapa(img[(rapido&&passo2>0?'corre':'anda')+(sv.evo.murilo?'2':'')],f*36,lado*34,36,34,sv.x,sv.y-(q%2||calmo?0:rapido?2:1),X,Y,2,2)}]);
  poeira=poeira.filter(p=>(p.t+=dt)<.4);for(const p of poeira){const r=1+p.t*9;cx.globalAlpha=.55*(1-p.t/.4);cx.fillStyle='#f3e6c8';cx.fillRect(Math.round(p.x-X-r/2),Math.round(p.y-Y-p.t*10-r/2),Math.ceil(r),Math.ceil(r))}cx.globalAlpha=1;
  L.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());
  if(!t){const w=61,h=51,x=320-w-5,y=240-h-5;cx.fillStyle='#1a1028';cx.fillRect(x-2,y-2,w+4,h+4);cx.imageSmoothingEnabled=true;cx.drawImage(img.ilha,x,y,w,h);cx.imageSmoothingEnabled=false;const pt=(a,b,c,r)=>{cx.fillStyle='#1a1028';cx.fillRect(x+a/MW*w-r-1,y+b/MH*h-r-1,2*r+2,2*r+2);cx.fillStyle=c;cx.fillRect(x+a/MW*w-r,y+b/MH*h-r,2*r,2*r)};if(sv.falou.rainha)for(const m of MONSTROS)if(!sv.feitos[m.id]&&(m.id!=='dragao'||!faltam(sv).length))pt(m.x,m.y,'#ff5a4c',1.5);if(!sv.falou.rainha){const r=GENTES.find(g=>g.id==='rainha');pt(r.x,r.y,'#ffc766',1.5)}if(Math.sin(s*6)>-.5)pt(sv.x,sv.y,'#fff',1.5)}}

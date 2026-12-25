@@ -1,13 +1,15 @@
-# Folha de caminhada do Murilo: 4 direcoes (frente, direita, costas, esquerda) x 3 quadros (pernas juntas, passo A, passo B).
+# Folhas de caminhada e de corrida do Murilo: 4 direcoes (frente, direita, costas, esquerda) x 3 quadros (pernas juntas, passo A, passo B).
 import cv2,numpy as np
 from corta import tira,menor
 FW,FH,D,ALT=36,34,2,29
-o=tira('murilo-anda.jpg');v=np.maximum(0,np.minimum(o[...,0],o[...,2])-o[...,1]-.03);o[...,0]-=v;o[...,2]-=v
-H,W=o.shape[:2];ch,cw=H//4,W//4
-k,lab,st,ce=cv2.connectedComponentsWithStats((o[...,3]>.5).astype(np.uint8));fig={}
-for j in range(1,k):
-    if st[j][4]>W*H*.005:fig[(int(ce[j][1]//ch),int(ce[j][0]//cw))]=j
-assert len(fig)==16,len(fig)
+def figuras(arq):
+    global o,lab,st,fig
+    o=tira(arq);v=np.maximum(0,np.minimum(o[...,0],o[...,2])-o[...,1]-.03);o[...,0]-=v;o[...,2]-=v
+    H,W=o.shape[:2];ch,cw=H//4,W//4
+    k,lab,st,ce=cv2.connectedComponentsWithStats((o[...,3]>.5).astype(np.uint8));fig={}
+    for j in range(1,k):
+        if st[j][4]>W*H*.005:fig[(int(ce[j][1]//ch),int(ce[j][0]//cw))]=j
+    assert len(fig)==16,len(fig)
 def pega(l,c):
     j=fig[(l,c)];x,y,w,h,_=st[j];q=o[y:y+h,x:x+w].copy();q[...,3]*=cv2.dilate((lab[y:y+h,x:x+w]==j).astype(np.uint8),np.ones((3,3),np.uint8));return q
 def poe(c,e):
@@ -27,10 +29,14 @@ def juntas(f,lado):
         m=FW*D//2;p=f[y0:base];alto=[np.nonzero(p[:,s,3].any(1))[0].max(initial=0) for s in(slice(0,m),slice(m,None))]
         g[y0:base]=np.concatenate([p[:,:m],p[:,:m][:,::-1]],1) if alto[0]>alto[1] else np.concatenate([p[:,m:][:,::-1],p[:,m:]],1)
     return g
-L=[]
-for l,(a,b) in enumerate([(0,1),(0,0),(0,2),(0,0)]):
-    A,B=pega(l,a),pega(l,b);e=ALT*D/A.shape[0];A,B=poe(A,e),poe(B,e);L.append(np.concatenate([juntas(A,l%2),A,B],1))
-im=np.clip(np.concatenate(L,0),0,1);cv2.imwrite('../site/art/anda.png',(im*255).round().astype(np.uint8))
-h,s,v=cv2.split(cv2.cvtColor(im[...,:3].astype(np.float32),cv2.COLOR_BGR2HSV));op=(im[...,3]>0)&((np.arange(im.shape[0])%(FH*D)>FH*D-2*D-ALT*D*.60)[:,None])       # paladino: mesmas cores da batalha
-m=(s<.24)&(v>.27)&op;h[m]=44;s[m]=.46;v[m]=np.minimum(1,v[m]*1.18);m=((h<14)|(h>346))&(s>.6)&(v>.25)&op;h[m]=222;s[m]*=.85
-cv2.imwrite('../site/art/anda2.png',(np.dstack([np.clip(cv2.cvtColor(cv2.merge([h,s,v]),cv2.COLOR_HSV2BGR),0,1),im[...,3]])*255).round().astype(np.uint8))
+def folha(arq,sai,linhas,mesma=False):
+    figuras(arq);L=[];e0=ALT*D/pega(0,0).shape[0]
+    for l,(A,B) in enumerate(linhas()):
+        e=e0 if mesma else ALT*D/A.shape[0];A,B=poe(A,e),poe(B,e);L.append(np.concatenate([juntas(A,l%2),A,B],1))
+    im=np.clip(np.concatenate(L,0),0,1);cv2.imwrite(f'../site/art/{sai}.png',(im*255).round().astype(np.uint8))
+    h,s,v=cv2.split(cv2.cvtColor(im[...,:3].astype(np.float32),cv2.COLOR_BGR2HSV));op=(im[...,3]>0)&((np.arange(im.shape[0])%(FH*D)>FH*D-2*D-ALT*D*.60)[:,None])       # paladino: mesmas cores da batalha
+    m=(s<.24)&(v>.27)&op;h[m]=44;s[m]=.46;v[m]=np.minimum(1,v[m]*1.18);m=((h<14)|(h>346))&(s>.6)&(v>.25)&op;h[m]=222;s[m]*=.85
+    cv2.imwrite(f'../site/art/{sai}2.png',(np.dstack([np.clip(cv2.cvtColor(cv2.merge([h,s,v]),cv2.COLOR_HSV2BGR),0,1),im[...,3]])*255).round().astype(np.uint8))
+folha('murilo-anda.jpg','anda',lambda:[(pega(l,a),pega(l,b)) for l,(a,b) in enumerate([(0,1),(0,0),(0,2),(0,0)])])
+# correndo: a fileira da esquerda veio com os 4 quadros iguais, entao ela espelha a da direita, que tem os dois bracos
+folha('murilo-corre.jpg','corre',lambda:[(pega(0,0),pega(0,1)),(pega(1,0),pega(1,1)),(pega(2,0),pega(2,2)),(pega(1,0)[:,::-1],pega(1,1)[:,::-1])],True)
