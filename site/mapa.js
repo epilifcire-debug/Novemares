@@ -1,0 +1,91 @@
+// Regras do mapa e da história, sem nada de tela. Posições em pixels do mapa.
+const VILAS = {
+  caranguejo: { vila:'Vila Concha', onde:'na praia, a sudeste', anciao:'anc2', eco:'isaura' },
+  javali:     { vila:'Vila Samambaia', onde:'na floresta, a oeste', anciao:'anc3', eco:'urbano' },
+  armadura:   { vila:'Vila Cascalho', onde:'no pé da serra, a nordeste', anciao:'anc4', eco:'baltazar' },
+};
+const novoJogo = () => ({ v:2, x:480, y:590, nivel:1, xp:0, evo:{}, marcas:0, achados:[], ecos:{}, feitos:{}, falou:{}, hp:{}, pm:{}, pocao:3, fim:false });
+
+const celula = (x, y) => { const i = Math.floor(x / 8), j = Math.floor(y / 8); return i < 0 || j < 0 || i >= ILHA.w || j >= ILHA.h ? 0 : +ILHA.grade[j * ILHA.w + i]; };
+const pontos = o => Object.entries(o).map(([id, [x, z]]) => ({ id, x:x * 16, y:z * 16 }));
+const GENTES = pontos(ILHA.pessoas), MONSTROS = pontos(ILHA.monstros);
+// O corpo é uma caixa nos pés: 10 de largura, 6 de altura.
+function livre(x, y) {
+  for (const [a, b] of [[-5,-5],[5,-5],[-5,1],[5,1]]) if (!celula(x + a, y + b)) return false;
+  return !GENTES.some(p => Math.abs(p.x - x) < 11 && Math.abs(p.y - y) < 8);
+}
+// Anda e desliza na parede. Devolve se saiu do lugar.
+function andar(p, dx, dy) {
+  const x = p.x, y = p.y;
+  if (dx && livre(p.x + dx, p.y)) p.x += dx;
+  if (dy && livre(p.x, p.y + dy)) p.y += dy;
+  return p.x !== x || p.y !== y;
+}
+const perto = (p, r = 34) => GENTES.map(g => ({ ...g, d:Math.hypot(g.x - p.x, g.y - p.y) })).filter(g => g.d < r).sort((a, b) => a.d - b.d)[0];
+const tocado = (p, sv) => MONSTROS.find(m => !sv.feitos[m.id] && Math.hypot(m.x - p.x, m.y - p.y) < 29);
+const faltam = sv => Object.keys(VILAS).filter(k => !sv.feitos[k]);
+
+function objetivo(sv) {
+  if (!sv.falou.rainha) return 'Fale com a rainha Aurélia, na frente do castelo.';
+  const f = faltam(sv);
+  if (f.length) return 'Ajude ' + (f.length > 1 ? 'as vilas: ' : 'a ') + f.map(k => VILAS[k].vila + ' (' + VILAS[k].onde + ')').join('; ') + '.';
+  if (!sv.feitos.dragao) return 'Entre na gruta do dragão, na serra, ao lado da Vila Cascalho.';
+  return 'O sino de Pedralva voltou a tocar. Passeie à vontade.';
+}
+
+const PESSOAS = {
+  rainha:  { nome:'Rainha Aurélia', i:0 }, guarda1: { nome:'Guarda do castelo', i:1 }, moca: { nome:'Marta', i:2 }, menino: { nome:'Joca', i:3 }, estal1: { nome:'Estalajadeiro Tomé', i:4, cama:1 },
+  anc2: { nome:'Anciã Iolanda', i:5 }, pesc: { nome:'Pescador Zeca', i:6 }, estal2: { nome:'Estalajadeira Rosa', i:7, cama:1 },
+  anc3: { nome:'Ancião Anselmo', i:8 }, lenh: { nome:'Lenhador Bento', i:9 }, estal3: { nome:'Estalajadeira Dora', i:10, cama:1 },
+  anc4: { nome:'Ancião Firmino', i:11 }, mineiro: { nome:'Mineiro Caio', i:12 }, estal4: { nome:'Estalajadeira Inês', i:13, cama:1 },
+  guardagruta: { nome:'Sentinela da gruta', i:14 },
+};
+// Conversa com alguém: linhas de fala e o que muda no jogo ao terminar.
+function conversar(id, sv) {
+  const l = (...t) => t.map(x => Array.isArray(x) ? x : [id, x]), v = Object.entries(VILAS).find(([, d]) => d.anciao === id);
+  if (PESSOAS[id].cama) return { falas:l('Quarto limpo e sopa quente, por conta da casa. Descansem.'), fim:() => { descansar(sv); return 'Vida, PM e poções cheios'; } };
+  if (v) {
+    const [k, d] = v, pedido = {
+      caranguejo:['A Couraça-mãe tomou a ponta da praia, no fim da estrada. Ninguém mais lança rede.', 'A casca dela aguenta espada, mas não aguenta trovão.'],
+      javali:['O Rei Javali se instalou na clareira, ao norte da vila. As crianças não saem de casa.', 'Bicho de pelo grosso teme fogo e corte bem dado.'],
+      armadura:['Nas ruínas, a leste, uma armadura vazia anda dando ordens a ninguém.', 'O que move aquilo é uma chama fria. Água apaga.'],
+    }[k];
+    if (!sv.feitos[k]) return { falas:l(...pedido) };
+    if (!sv.achados.includes(d.eco)) return { falas:l('Vocês conseguiram! A vila inteira ouviu daqui.', 'Neste sino mora o eco de ' + ECOS[d.eco].nome + '. ' + ECOS[d.eco].origem + '. Leve com você.'), fim:() => { sv.achados.push(d.eco); return 'Eco de ' + ECOS[d.eco].nome + ' recebido'; } };
+    return { falas:l('Os ecos falam mais alto quando alguém os leva junto. Escolha quem carrega cada um em "Grupo".') };
+  }
+  if (id === 'rainha') {
+    if (!sv.falou.rainha) return { falas:l('Murilo, graças aos céus. O sino de Pedralva se calou esta madrugada, e a Cinza já aparece no mar.', ['murilo','Eu jurei proteger aquele campanário, majestade. Me diga para onde ir.'], 'Um dragão levou o sino para a gruta da serra. A sentinela só abre a passagem para quem provar valor nas três vilas da ilha.', ['ravi','Três vilas, três problemas. Parece até férias.'], ['livia','Eu cuido das feridas de vocês. Só não corram na minha frente.'], 'Levem o eco de Celeste, a curandeira. Ela levanta quem cair.'),
+      fim:() => { sv.falou.rainha = true; sv.achados.push('celeste'); sv.ecos.murilo = 'celeste'; return 'Eco de Celeste recebido'; } };
+    if (sv.feitos.dragao) return { falas:l('Ouçam! Pedralva canta de novo. Descansem hoje: ainda faltam seis sinos.') };
+    return { falas:l(faltam(sv).length ? 'Siga pelas estradas: nelas os monstros não atacam. Cada vila tem uma cama esperando por vocês.' : 'As três vilas falam de vocês. Agora, a gruta. Voltem inteiros.') };
+  }
+  return { falas:l(...{
+    guarda1:['O castelo está de portas abertas, mas o perigo está lá fora.', 'Fora da estrada, ande com cuidado.'],
+    moca:['Quando o sino tocava, o pão crescia mais bonito. Deve ser coisa da minha cabeça.'],
+    menino:['Quando eu crescer vou ser paladino! Precisa de uma marca do sino, sabia? Os monstros grandes guardam as marcas.'],
+    pesc:['O mar ficou cinzento lá longe. Eu não gosto de mar cinzento.'],
+    lenh:['Ravi, é você? Corta vento com essa espada e ainda não corta lenha para mim!'],
+    mineiro:['Achei um brasão raspado perto da gruta. Coisa fina, do castelo. Estranho, né?'],
+    guardagruta:faltam(sv).length ? ['Ninguém entra sem ter ajudado as três vilas. Faltam: ' + faltam(sv).map(k => VILAS[k].vila).join(', ') + '.'] : sv.feitos.dragao ? ['Nunca vi a gruta tão quieta. Obrigado.'] : ['As três vilas mandaram notícia. A passagem é de vocês. Se o peito do bicho ficar em brasa, se protejam!'],
+  }[id]) };
+}
+const DEPOIS_DO_DRAGAO = [
+  ['murilo','Acabou. O sino está inteiro!'], ['ravi','Olhem a corrente. Isso foi forjado. O dragão não roubou nada, alguém prendeu o sino nele.'],
+  ['mordrake','Um a menos não me faz falta, cavaleiro. Ainda restam seis.'], ['livia','Quem é você?'],
+  ['mordrake','Eu sou o silêncio depois da última badalada. Aproveitem o som enquanto ele dura.'], ['murilo','Mordrake... Esse brasão é do castelo de Valdória.'],
+];
+// Aceita qualquer salvo e corrige campo a campo, sem apagar o progresso.
+function lerSalvo(d) {
+  const s = novoJogo(); if (!d || typeof d !== 'object' || d.v !== 2) return s;
+  const n = (v, a, b, p) => Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : p;
+  s.nivel = Math.floor(n(d.nivel, 1, 50, 1)); s.xp = n(d.xp, 0, 5000, 0); s.marcas = Math.floor(n(d.marcas, 0, 3, 0)); s.pocao = Math.floor(n(d.pocao, 0, 3, 3)); s.fim = !!d.fim;
+  for (const h in HEROIS) { if (d.evo?.[h]) s.evo[h] = true; if (d.hp?.[h] != null) s.hp[h] = n(d.hp[h], 1, 9999, 1); if (d.pm?.[h] != null) s.pm[h] = n(d.pm[h], 0, 999, 0); }
+  for (const k in FIXAS) if (d.feitos?.[k]) s.feitos[k] = true;
+  if (d.falou?.rainha) s.falou.rainha = true;
+  if (Array.isArray(d.achados)) s.achados = [...new Set(d.achados)].filter(e => ECOS[e]);
+  const usados = new Set(); for (const h in HEROIS) { const e = d.ecos?.[h]; if (s.achados.includes(e) && !usados.has(e)) { s.ecos[h] = e; usados.add(e); } }
+  if (Number.isFinite(d.x) && Number.isFinite(d.y) && livre(d.x, d.y)) { s.x = d.x; s.y = d.y; }
+  return s;
+}
+if (typeof module !== 'undefined') module.exports = { VILAS, PESSOAS, GENTES, MONSTROS, novoJogo, celula, livre, andar, perto, tocado, faltam, objetivo, conversar, lerSalvo };
