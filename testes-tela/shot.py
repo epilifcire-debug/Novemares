@@ -5,7 +5,7 @@ ROTA=json.loads(subprocess.run(['node','-e','''
 global.ILHA=require('./site/ilha.js');Object.assign(global,require('./site/engine.js'));const M=require('./site/mapa.js');
 const lugar=id=>(M.GENTES.concat(M.MONSTROS)).find(g=>g.id===id);
 function rota(a,b,r,evita){const q=[a],de={[a]:null},P=s=>s.split(',').map(Number);for(let i=0;i<q.length;i++){const[x,y]=P(q[i]);if(Math.hypot(x-b[0],y-b[1])<r){const c=[];let k=q[i];while(k){c.unshift(P(k));k=de[k]}return c}
- for(const[u,v]of[[4,0],[-4,0],[0,4],[0,-4]]){const k=(x+u)+','+(y+v);if(!(k in de)&&M.livre(x+u,y+v)&&!evita.some(m=>Math.hypot(m.x-x-u,m.y-y-v)<30)){de[k]=q[i];q.push(k)}}}throw Error('sem rota '+b)}
+ for(const[u,v]of[[4,0],[-4,0],[0,4],[0,-4]]){const k=(x+u)+','+(y+v);if(!(k in de)&&M.livre(x+u,y+v)&&!evita.some(m=>Math.hypot(m.x-x-u,m.y-y-v)<38)){de[k]=q[i];q.push(k)}}}throw Error('sem rota '+b)}
 let p='480,592';const out=[];const feitos=[];for(const id of ['rainha','anc2','caranguejo','anc2','estal2','anc3','javali','anc3','estal3','anc4','armadura','anc4','estal4','guardagruta','dragao']){const g=lugar(id),mon=M.MONSTROS.some(m=>m.id===id);const c=rota(p,[g.x,g.y],mon?22:22,M.MONSTROS.filter(m=>m.id!==id&&!feitos.includes(m.id)));if(mon)feitos.push(id);p=c.at(-1).join(',');out.push({id,mon,g:[g.x,g.y],c:c.filter((_,i)=>i%3===0||i===c.length-1)})}console.log(JSON.stringify(out))'''],capture_output=True,text=True,check=True).stdout)
 ERR=[]
 async def main(w,h,ate=99,de=0,salvo=None):
@@ -33,10 +33,28 @@ async def main(w,h,ate=99,de=0,salvo=None):
                 if await pg.query_selector("#ok"):break
                 n+=1
                 if n==1:await S(f"e_luta{lutas[0]}")
-                nome=await pg.inner_text(".her.vez b");baixo=await pg.locator(".vida i.ruim").count()
-                pref={"Lívia":(["aguavida"] if baixo else [])+["coruja","mareviva","jato","chama"],"Ravi":["coruja","laminatrovao","faisca","cortevento"],"Murilo":["coruja","golpesagrado","celeste" if False else "atacar"]}[nome]+["atacar"]
+                nome=await pg.inner_text(".her.vez b");V=[[int(q) for q in z.split("/")] for z in await pg.locator(".her small").all_inner_texts()];baixo=any(0<q[0]<q[1]*.62 for q in V);caido=any(q[0]==0 for q in V)
+                pref={"Lívia":(["aguavida"] if baixo else [])+["coruja","mareviva","jato","chama"],"Ravi":["coruja","laminatrovao","faisca","cortevento"],"Murilo":["coruja"]+(["muralha","defender"] if await pg.evaluate("window.__fixo()")=="dragao" else ["golpesagrado"])}[nome]+["atacar"]
                 if n<4 and lutas[0]==1:pref={"Lívia":["chama"],"Ravi":["faisca"],"Murilo":["atacar"]}[nome]
+                if caido and n>3:
+                    await pg.click("#cmd [data-g=itens]");e=await pg.query_selector("#cmd [data-k=pocao]:not([disabled])")
+                    if e:
+                        await e.click()
+                        for q in await pg.query_selector_all("#cmd [data-a]"):
+                            if "Caído" in await q.inner_text():await q.click();break
+                        continue
+                    await pg.click("#volta")
                 for k in pref:
+                    if k not in("coruja","atacar","defender"):
+                        achou=False
+                        for g in("magias","tecnicas"):
+                            q=await pg.query_selector(f"#cmd [data-g={g}]:not([disabled])")
+                            if not q:continue
+                            await q.click();e=await pg.query_selector(f'#cmd [data-k={k}]:not([disabled])')
+                            if e:await e.click();achou=True;break
+                            await pg.click("#volta")
+                        if achou:break
+                        continue
                     e=await pg.query_selector(f'#cmd [data-k={k}]:not([disabled])')
                     if e:await e.click();break
                 e=await pg.query_selector("#cmd [data-a]")
@@ -98,10 +116,13 @@ async def main(w,h,ate=99,de=0,salvo=None):
                 else:await pg.click("#volta2")
                 await pg.wait_for_selector("#dir")
             else:
-                await pg.click("#falar");await pg.wait_for_selector("#vai");await S("k_fala");await pg.click("#pula");await pg.wait_for_selector("#dir")
+                await pg.click("#falar");await pg.wait_for_selector("#vai, #sair");await S("k_fala")
+                if await pg.query_selector("#pula"):await pg.click("#pula")
+                await pg.wait_for_selector("#dir, #sair")
+                if await pg.query_selector("#sair"):await pg.click("#dormir");await pg.wait_for_selector("#sair:not([disabled])");await pg.click("#sair");await pg.wait_for_selector("#dir")
         print(w,"lutas",lutas[0]);await b.close()
 if len(sys.argv)>1: # python3 shot.py <etapa>: começa antes dela, com as vilas feitas
     n=int(sys.argv[1]);x,y=ROTA[n-1]["c"][-1]
-    asyncio.run(main(375,667,99,n,"{v:2,x:%d,y:%d,nivel:4,xp:0,evo:{murilo:true,livia:true,ravi:true},marcas:0,achados:['celeste'],ecos:{murilo:'celeste'},feitos:{caranguejo:true,javali:true,armadura:true},falou:{rainha:true},pocao:3}"%(x,y)))
+    asyncio.run(main(375,667,99,n,"{v:2,x:%d,y:%d,nivel:5,xp:0,bolsa:['espada2','escudo2','cetro2','duplas2'],eq:{murilo:{arma:'espada2',escudo:'escudo2',armadura:'metal2',ac1:'brinprata'},livia:{arma:'cetro2',armadura:'tecido2',ac1:'pingsino'},ravi:{arma:'duplas2',armadura:'couro2',ac1:'pingreal'}},evo:{murilo:true,livia:true,ravi:true},marcas:0,achados:['celeste'],ecos:{murilo:'celeste'},feitos:{caranguejo:true,javali:true,armadura:true},falou:{rainha:true},pocao:3}"%(x,y)))
 else:asyncio.run(main(375,667))
 sys.exit(bool(ERR))

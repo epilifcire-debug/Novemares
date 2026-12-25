@@ -9,29 +9,34 @@ const MAGICO = new Set(['agua','fogo','raio','vento','luz','terra']);
 const HEROIS = {
   murilo: { nome:'Murilo', graus:['Cavaleiro','Paladino','Herói da Luz'], ataque:'lamina', skills:['muralha'], usa:{ arma:'espada', escudo:'escudo', armadura:'metal' },
             faixa:{ hp:[310,410], pm:[24,36], atk:[25,33], mag:[12,18], def:[13,19], res:[6,12], vel:[8,10], sor:[3,8] },
-            evo:{ hp:80, pm:16, atk:6, mag:6, skill:'golpesagrado' } },
+            evo:{ hp:80, pm:16, atk:6, mag:6, skill:'golpesagrado' }, tec:{ quebraguarda:2, laminaluz:3, pisao:5 } },
   livia:  { nome:'Lívia', graus:['Aprendiz','Sacerdotisa da Água','Sábia da Água'], ataque:'agua', skills:['jato','aguavida','chama'], usa:{ arma:'cetro', armadura:'tecido' },
             faixa:{ hp:[215,285], pm:[44,58], atk:[12,18], mag:[26,34], def:[5,10], res:[11,17], vel:[10,12], sor:[4,10] },
-            evo:{ hp:60, pm:20, mag:8, skill:'mareviva' } },
+            evo:{ hp:60, pm:20, mag:8, skill:'mareviva', tec:'veu' }, tec:{ meditar:2, quebramare:3 } },
   ravi:   { nome:'Ravi', graus:['Duelista','Mestre das Armas','Andarilho do Vento'], ataque:'lamina', skills:['faisca','cortevento'], usa:{ arma:'duplas', armadura:'couro' },
             faixa:{ hp:[240,320], pm:[31,43], atk:[24,32], mag:[21,28], def:[7,13], res:[5,11], vel:[13,15], sor:[8,16] },
-            evo:{ hp:60, pm:14, atk:7, mag:6, skill:'laminatrovao' } },
+            evo:{ hp:60, pm:14, atk:7, mag:6, skill:'laminatrovao' }, tec:{ cortecruzado:2, ferroada:3, danca:5 } },
 };
 const sortear = (rnd = Math.random) => Object.fromEntries(Object.entries(HEROIS).map(([id, h]) => [id, Object.fromEntries(Object.entries(h.faixa).map(([k, [a, b]]) => [k, a + Math.floor(rnd() * (b - a + 1))]))]));
 
-// ---------- equipamento. onde: cenário em que o monstro comum larga; min: nível do grupo para começar a cair
+// ---------- equipamento. preco e loja: vila que vende; fim: só depois do dragão; sem loja: vem de chefe ou da rainha
 const TIPO_ITEM = { espada:'Espada', escudo:'Escudo', cetro:'Cetro de duas mãos', duplas:'Espadas duplas', metal:'Armadura de metal', couro:'Armadura de couro', tecido:'Veste de tecido', brinco:'Brinco', pingente:'Pingente', anel:'Anel' };
 const ITENS = {
-  espada1:{ nome:'Espada de Recruta', tipo:'espada', b:{atk:4} }, espada2:{ nome:'Espada de Aço', tipo:'espada', b:{atk:9}, onde:'serra' }, espada3:{ nome:'Lâmina do Sino', tipo:'espada', b:{atk:14,mag:6} },
-  escudo1:{ nome:'Escudo de Madeira', tipo:'escudo', b:{def:3} }, escudo2:{ nome:'Escudo de Ferro', tipo:'escudo', b:{def:6,res:3}, onde:'serra' }, escudo3:{ nome:'Escudo de Valdória', tipo:'escudo', b:{def:9,res:6,hp:40}, onde:'serra', min:5 },
-  cetro1:{ nome:'Cetro de Carvalho', tipo:'cetro', b:{mag:4} }, cetro2:{ nome:'Cetro de Coral', tipo:'cetro', b:{mag:9,pm:6}, onde:'praia' }, cetro3:{ nome:'Cetro da Maré', tipo:'cetro', b:{mag:14,pm:14} },
-  duplas1:{ nome:'Lâminas Gastas', tipo:'duplas', b:{atk:4} }, duplas2:{ nome:'Lâminas Gêmeas', tipo:'duplas', b:{atk:8,sor:4}, onde:'floresta' }, duplas3:{ nome:'Lâminas do Vendaval', tipo:'duplas', b:{atk:12,mag:7,vel:1} },
-  metal1:{ nome:'Cota Velha', tipo:'metal', b:{def:3} }, metal2:{ nome:'Couraça de Placas', tipo:'metal', b:{def:6,res:2,hp:30} }, metal3:{ nome:'Armadura de Pedralva', tipo:'metal', b:{def:9,res:5,hp:70}, onde:'tarde', min:5 },
-  couro1:{ nome:'Couro Batido', tipo:'couro', b:{def:2} }, couro2:{ nome:'Gibão do Rei Javali', tipo:'couro', b:{def:4,res:3,hp:25} }, couro3:{ nome:'Couro de Dragão', tipo:'couro', b:{def:7,res:6,hp:50}, onde:'floresta', min:5 },
-  tecido1:{ nome:'Túnica Simples', tipo:'tecido', b:{res:2} }, tecido2:{ nome:'Manto de Linho Azul', tipo:'tecido', b:{def:3,res:5,pm:6} }, tecido3:{ nome:'Manto da Maré', tipo:'tecido', b:{def:5,res:9,pm:12,hp:30}, onde:'praia', min:5 },
-  pingreal:{ nome:'Pingente Real', tipo:'pingente', b:{hp:30,res:2} }, pingpresa:{ nome:'Pingente de Presa', tipo:'pingente', b:{atk:4}, onde:'floresta' }, pingsino:{ nome:'Pingente da Sineira', tipo:'pingente', b:{hp:60} },
-  brinconcha:{ nome:'Brinco de Concha', tipo:'brinco', b:{mag:4}, onde:'praia' }, brinperola:{ nome:'Brinco de Pérola', tipo:'brinco', b:{pm:12}, onde:'praia' }, brinprata:{ nome:'Brinco de Prata', tipo:'brinco', b:{res:6} },
-  anelcobre:{ nome:'Anel de Cobre', tipo:'anel', b:{def:3}, onde:'tarde' }, aneltrevo:{ nome:'Anel do Trevo', tipo:'anel', b:{sor:6}, onde:'tarde' }, anelvento:{ nome:'Anel do Vento', tipo:'anel', b:{vel:2} },
+  // iniciais: o básico do básico
+  espada1:{ nome:'Espada Simples', tipo:'espada', b:{atk:2} }, escudo1:{ nome:'Escudo de Tábua', tipo:'escudo', b:{def:1} }, metal1:{ nome:'Cota Velha', tipo:'metal', b:{def:1} },
+  cetro1:{ nome:'Cetro de Galho', tipo:'cetro', b:{mag:2} }, tecido1:{ nome:'Túnica Simples', tipo:'tecido', b:{res:1} }, duplas1:{ nome:'Lâminas Gastas', tipo:'duplas', b:{atk:2} }, couro1:{ nome:'Colete Gasto', tipo:'couro', b:{def:1} },
+  // Pedralva
+  espadaf:{ nome:'Espada de Ferro', tipo:'espada', b:{atk:5}, preco:60, loja:'pedralva' }, escudof:{ nome:'Escudo Reforçado', tipo:'escudo', b:{def:3}, preco:50, loja:'pedralva' }, metalf:{ nome:'Cota de Malha', tipo:'metal', b:{def:3,hp:10}, preco:60, loja:'pedralva' },
+  cetrof:{ nome:'Cetro de Freixo', tipo:'cetro', b:{mag:5}, preco:60, loja:'pedralva' }, tecidof:{ nome:'Veste de Lã', tipo:'tecido', b:{def:1,res:3}, preco:50, loja:'pedralva' }, duplasf:{ nome:'Lâminas de Ferro', tipo:'duplas', b:{atk:5}, preco:60, loja:'pedralva' }, courof:{ nome:'Couro Batido', tipo:'couro', b:{def:3}, preco:50, loja:'pedralva' },
+  anelcobre:{ nome:'Anel de Cobre', tipo:'anel', b:{def:3}, preco:70, loja:'pedralva' },
+  escudo3:{ nome:'Escudo de Valdória', tipo:'escudo', b:{def:9,res:6,hp:40}, preco:400, loja:'pedralva', fim:1 }, metal3:{ nome:'Armadura de Pedralva', tipo:'metal', b:{def:9,res:5,hp:70}, preco:450, loja:'pedralva', fim:1 }, couro3:{ nome:'Couro de Dragão', tipo:'couro', b:{def:7,res:6,hp:50}, preco:420, loja:'pedralva', fim:1 }, tecido3:{ nome:'Manto da Maré', tipo:'tecido', b:{def:5,res:9,pm:12,hp:30}, preco:420, loja:'pedralva', fim:1 },
+  // vilas
+  cetro2:{ nome:'Cetro de Coral', tipo:'cetro', b:{mag:9,pm:6}, preco:160, loja:'concha' }, brinconcha:{ nome:'Brinco de Concha', tipo:'brinco', b:{mag:4}, preco:100, loja:'concha' }, brinperola:{ nome:'Brinco de Pérola', tipo:'brinco', b:{pm:12}, preco:90, loja:'concha' },
+  duplas2:{ nome:'Lâminas Gêmeas', tipo:'duplas', b:{atk:8,sor:4}, preco:160, loja:'samambaia' }, pingpresa:{ nome:'Pingente de Presa', tipo:'pingente', b:{atk:4}, preco:110, loja:'samambaia' }, aneltrevo:{ nome:'Anel do Trevo', tipo:'anel', b:{sor:6}, preco:90, loja:'samambaia' },
+  espada2:{ nome:'Espada de Aço', tipo:'espada', b:{atk:9}, preco:160, loja:'cascalho' }, escudo2:{ nome:'Escudo de Ferro', tipo:'escudo', b:{def:6,res:3}, preco:150, loja:'cascalho' }, anelpedra:{ nome:'Anel de Pedra', tipo:'anel', b:{def:2,res:3}, preco:90, loja:'cascalho' },
+  // chefes e rainha
+  pingreal:{ nome:'Pingente Real', tipo:'pingente', b:{hp:30,res:2} }, tecido2:{ nome:'Manto de Linho Azul', tipo:'tecido', b:{def:3,res:5,pm:6} }, anelvento:{ nome:'Anel do Vento', tipo:'anel', b:{vel:2} }, couro2:{ nome:'Gibão do Rei Javali', tipo:'couro', b:{def:4,res:3,hp:25} }, pingsino:{ nome:'Pingente da Sineira', tipo:'pingente', b:{hp:60} },
+  metal2:{ nome:'Couraça de Placas', tipo:'metal', b:{def:6,res:2,hp:30} }, brinprata:{ nome:'Brinco de Prata', tipo:'brinco', b:{res:6} }, espada3:{ nome:'Lâmina do Sino', tipo:'espada', b:{atk:14,mag:6} }, cetro3:{ nome:'Cetro da Maré', tipo:'cetro', b:{mag:14,pm:14} }, duplas3:{ nome:'Lâminas do Vendaval', tipo:'duplas', b:{atk:12,mag:7,vel:1} },
 };
 const ESPACOS = { arma:'Arma', escudo:'Escudo', armadura:'Armadura', ac1:'Acessório 1', ac2:'Acessório 2' };
 const EQ_INICIAL = { murilo:{ arma:'espada1', escudo:'escudo1', armadura:'metal1' }, livia:{ arma:'cetro1', armadura:'tecido1' }, ravi:{ arma:'duplas1', armadura:'couro1' } };
@@ -48,11 +53,43 @@ function equipar(sv, h, esp, item) {
   return true;
 }
 const receber = (sv, itens) => { const n = itens.filter(i => !sv.bolsa.includes(i)); sv.bolsa.push(...n); if (n.length) sv.novo = true; return n; };
-// O que a luta larga: chefe dá os fixos dele; monstro comum, 30% de chance de um item do lugar que o grupo ainda não tem.
-function premio(sv, def, fixo, rnd = Math.random) {
-  if (fixo) return receber(sv, FIXAS[fixo].premio);
-  const nv = Math.max(...Object.values(sv.nv)), l = Object.keys(ITENS).filter(i => ITENS[i].onde === def.cena && (ITENS[i].min || 0) <= nv && !sv.bolsa.includes(i));
-  return l.length && rnd() < .3 ? receber(sv, [l[Math.floor(rnd() * l.length)]]) : [];
+// Item só cai de chefe; monstro comum dá moedas.
+const premio = (sv, fixo) => fixo ? receber(sv, FIXAS[fixo].premio) : [];
+const moedas = def => def.inimigos.reduce((s, i) => s + (INIMIGOS[i].ouro || 0), 0);
+const ganharOuro = (sv, n) => { sv.ouro = Math.min(99999, sv.ouro + n); };
+// Comprar, aprender e entregar conferem e mudam tudo na mesma chamada: repetir o toque devolve falso.
+const aVenda = (sv, vila, joias) => Object.keys(ITENS).filter(i => (ITENS[i].loja === vila || i.endsWith('f')) && (!ITENS[i].fim || sv.feitos.dragao) && serve('murilo', 'ac1', i) === joias)
+  .sort((a, b) => (ITENS[b].loja === vila) - (ITENS[a].loja === vila)); // a linha de ferro (...f) tem em todo ferreiro; a especialidade da vila vem primeiro
+function comprar(sv, item) {
+  const i = ITENS[item]; if (!i?.preco || sv.bolsa.includes(item) || sv.ouro < i.preco || i.fim && !sv.feitos.dragao) return false;
+  sv.ouro -= i.preco; sv.bolsa.push(item); return true;
+}
+// ---------- instrutor de magia
+const CURSOS = {
+  bencao:{ h:'murilo', min:2, preco:90 }, clarao:{ h:'murilo', min:4, preco:180 }, chuva:{ h:'livia', min:2, preco:90 }, prece:{ h:'livia', min:4, preco:220 }, trovoada:{ h:'ravi', min:2, preco:90 }, vendaval:{ h:'ravi', min:4, preco:220 },
+};
+function aprender(sv, sk) {
+  const c = CURSOS[sk]; if (!c || sv.magias[c.h].includes(sk) || sv.nv[c.h] < c.min || sv.ouro < c.preco) return false;
+  sv.ouro -= c.preco; sv.magias[c.h].push(sk); return true;
+}
+// ---------- missões do bar: aceitas ficam em sv.missoes[id] = quantos já caíram. Até 3 por vez.
+const MISSOES = {
+  slime:{ vila:'pedralva', alvo:'slime', n:4, ouro:50, texto:'Gosma nos canteiros da praça' }, goblin:{ vila:'pedralva', alvo:'goblin', n:3, ouro:60, texto:'Ladrões de galinha no campo' }, lagarto:{ vila:'pedralva', alvo:'lagarto', n:3, ouro:70, texto:'Lagartos assustam os viajantes' },
+  caranguejo:{ vila:'concha', alvo:'caranguejo', n:3, ouro:90, texto:'Pinças rasgando as redes' }, caramujo:{ vila:'concha', alvo:'caramujo', n:3, ouro:80, texto:'Caramujos furando os barcos' },
+  javali:{ vila:'samambaia', alvo:'javali', n:3, ouro:90, texto:'Javalis reviram as hortas' }, bando:{ vila:'samambaia', alvo:'goblin', n:4, ouro:80, texto:'Um bando de goblins na trilha' },
+  esqueleto:{ vila:'cascalho', alvo:'esqueleto', n:3, ouro:110, texto:'Ossos que andam nas ruínas' }, arqueiro:{ vila:'cascalho', alvo:'arqueiro', n:3, ouro:110, texto:'Flechas vindas do nada na serra' },
+};
+const aceitar = (sv, id) => MISSOES[id] && !(id in sv.missoes) && Object.keys(sv.missoes).length < 3 ? (sv.missoes[id] = 0, true) : false;
+// Conta os monstros vencidos e devolve só as missões que andaram.
+function contarMissoes(sv, inimigos) {
+  return Object.keys(sv.missoes).filter(id => {
+    const m = MISSOES[id], k = inimigos.filter(i => i === m.alvo).length, antes = sv.missoes[id];
+    sv.missoes[id] = Math.min(m.n, antes + k); return sv.missoes[id] > antes;
+  });
+}
+function entregar(sv, id) {
+  const m = MISSOES[id]; if (!m || !(sv.missoes[id] >= m.n)) return false;
+  delete sv.missoes[id]; ganharOuro(sv, m.ouro); return ganharXp(sv, m.ouro / 2);
 }
 
 // alvo: inimigo | inimigos | aliado | grupo;  esc: atributo usado; quebra: pontos tirados do escudo
@@ -63,14 +100,31 @@ const SKILLS = {
   chama:     { nome:'Chama', tipo:'fogo', pm:7, alvo:'inimigo', esc:'mag', pot:1.5, quebra:2, desc:'Fogo, quebra 2' },
   faisca:    { nome:'Faísca', tipo:'raio', pm:6, alvo:'inimigo', esc:'mag', pot:1.6, quebra:2, desc:'Trovão, quebra 2' },
   cortevento:{ nome:'Corte de vento', tipo:'vento', pm:9, alvo:'inimigos', esc:'mag', pot:1.35, quebra:1, desc:'Vento em todos' },
-  muralha:   { nome:'Muralha', pm:8, alvo:'grupo', muralha:true, desc:'Grupo sofre metade' },
-  golpesagrado: { nome:'Golpe sagrado', tipo:'luz', pm:12, alvo:'inimigo', esc:'atk', pot:1.9, quebra:3, bencao:45, desc:'Luz, e cura o grupo' },
+  muralha:   { nome:'Muralha', tec:1, pm:8, alvo:'grupo', muralha:true, desc:'Grupo sofre metade' },
+  golpesagrado: { nome:'Golpe sagrado', tec:1, tipo:'luz', pm:12, alvo:'inimigo', esc:'atk', pot:1.9, quebra:3, bencao:45, desc:'Luz, e cura o grupo' },
   mareviva:  { nome:'Maré viva', tipo:'agua', pm:15, alvo:'inimigos', esc:'mag', pot:1.6, quebra:2, bencao:50, desc:'Água em todos e cura' },
-  laminatrovao: { nome:'Lâmina-trovão', tipo:'raio', pm:11, alvo:'inimigo', esc:'atk', pot:2, quebra:3, desc:'Trovão, quebra 3' },
+  laminatrovao: { nome:'Lâmina-trovão', tec:1, tipo:'raio', pm:11, alvo:'inimigo', esc:'atk', pot:2, quebra:3, desc:'Trovão, quebra 3' },
+  // magias do instrutor
+  bencao:    { nome:'Bênção', tipo:'cura', pm:10, alvo:'grupo', esc:'mag', cura:4, desc:'Cura o grupo' },
+  clarao:    { nome:'Clarão', tipo:'luz', pm:12, alvo:'inimigos', esc:'mag', pot:2.2, quebra:1, desc:'Luz em todos' },
+  chuva:     { nome:'Chuva gelada', tipo:'agua', pm:10, alvo:'inimigos', esc:'mag', pot:1.25, quebra:1, desc:'Água em todos' },
+  prece:     { nome:'Prece das marés', tipo:'cura', pm:18, alvo:'grupo', esc:'mag', cura:5, desc:'Cura muito o grupo' },
+  trovoada:  { nome:'Trovoada', tipo:'raio', pm:11, alvo:'inimigos', esc:'mag', pot:1.3, quebra:1, desc:'Trovão em todos' },
+  vendaval:  { nome:'Vendaval', tipo:'vento', pm:15, alvo:'inimigos', esc:'mag', pot:1.8, quebra:2, desc:'Vento forte em todos' },
+  // técnicas: vêm com o nível ou com o grau da classe
+  quebraguarda:{ nome:'Quebra-guarda', tec:1, tipo:'impacto', pm:7, alvo:'inimigo', esc:'atk', pot:1.1, quebra:3, desc:'Impacto, quebra 3' },
+  laminaluz: { nome:'Lâmina de luz', tec:1, tipo:'luz', pm:8, alvo:'inimigo', esc:'atk', pot:1.5, quebra:2, desc:'Luz, quebra 2' },
+  pisao:     { nome:'Pisão de aço', tec:1, tipo:'terra', pm:11, alvo:'inimigos', esc:'atk', pot:1.2, quebra:1, desc:'Terra em todos' },
+  meditar:   { nome:'Meditação', tec:1, pm:0, alvo:'si', medita:24, desc:'Recupera 24 de PM' },
+  quebramare:{ nome:'Quebra-maré', tec:1, tipo:'agua', pm:9, alvo:'inimigo', esc:'mag', pot:1.1, quebra:4, desc:'Água, quebra 4' },
+  veu:       { nome:"Véu d'água", tec:1, pm:10, alvo:'grupo', muralha:true, desc:'Grupo sofre metade' },
+  cortecruzado:{ nome:'Corte cruzado', tec:1, tipo:'lamina', pm:6, alvo:'inimigo', esc:'atk', pot:.75, golpes:2, quebra:1, desc:'Dois cortes seguidos' },
+  ferroada:  { nome:'Ferroada', tec:1, tipo:'raio', pm:8, alvo:'inimigo', esc:'atk', pot:1.6, quebra:2, desc:'Trovão, quebra 2' },
+  danca:     { nome:'Dança das lâminas', tec:1, tipo:'lamina', pm:12, alvo:'inimigos', esc:'atk', pot:1.2, quebra:1, desc:'Lâmina em todos' },
   isaura:    { nome:'Raio em cadeia', tipo:'raio', pm:10, alvo:'inimigos', esc:'mag', pot:1.6, quebra:1, desc:'Raio em todos' },
   urbano:    { nome:'Fornalha', tipo:'fogo', pm:10, alvo:'inimigo', esc:'mag', pot:2.6, quebra:2, desc:'Fogo, quebra 2' },
   celeste:   { nome:'Sopro de volta', pm:12, alvo:'aliado', cura:0, reviver:.6, desc:'Levanta ou cura 60%' },
-  baltazar:  { nome:'Martelo do juízo', tipo:'impacto', pm:12, alvo:'inimigo', esc:'atk', pot:1.7, quebra:3, desc:'Impacto, quebra 3' },
+  baltazar:  { nome:'Martelo do juízo', tec:1, tipo:'impacto', pm:12, alvo:'inimigo', esc:'atk', pot:1.7, quebra:3, desc:'Impacto, quebra 3' },
   pocao:     { nome:'Poção', pm:0, alvo:'aliado', reviver:.5, item:true, desc:'Cura ou levanta' },
   defender:  { nome:'Defender', pm:0, alvo:'si', desc:'Metade do dano' },
   coruja:    { nome:'Grande Coruja', tipo:'luz', pm:0, alvo:'inimigos', fixo:230, quebra:3, invocacao:true, desc:'Luz em todos e cura o grupo' },
@@ -85,18 +139,18 @@ const ECOS = {
 };
 
 const INIMIGOS = {
-  slime:       { nome:'Slime', vel:7, hp:120, atk:20, def:.05, escudo:2, fraco:['fogo','raio'], xp:8 },
-  goblin:      { nome:'Goblin', vel:12, hp:150, atk:23, def:.05, escudo:2, fraco:['lamina','fogo'], xp:10 },
-  lagarto:     { nome:'Lagarto do Brejo', vel:13, hp:190, atk:28, def:.08, escudo:3, fraco:['vento','agua'], xp:14 },
-  javali:      { nome:'Javali do Mato', vel:10, hp:220, atk:31, def:.1, escudo:3, fraco:['fogo','lamina'], xp:16 },
-  caramujo:    { nome:'Caramujo', vel:6, hp:210, atk:28, def:.25, escudo:3, fraco:['fogo','raio'], xp:15 },
-  caranguejo:  { nome:'Caranguejo da Areia', vel:8, hp:230, atk:32, def:.18, escudo:3, fraco:['raio','impacto'], xp:17 },
-  esqueleto:   { nome:'Cavaleiro Esqueleto', vel:10, hp:250, atk:34, def:.14, escudo:4, fraco:['agua','luz','impacto'], xp:20 },
-  arqueiro:    { nome:'Arqueiro Esqueleto', vel:12, hp:200, atk:33, def:.05, escudo:3, fraco:['luz','vento'], xp:19 },
-  javalirei:   { nome:'Rei Javali', vel:12, hp:900, atk:50, def:.12, escudo:5, fraco:['fogo','lamina'], xp:60 },
-  caranguejorei:{ nome:'Couraça-mãe', vel:10, hp:960, atk:52, def:.2, escudo:5, fraco:['raio','impacto'], xp:60 },
-  armadurarei: { nome:'Capitão Oco', vel:13, hp:940, atk:53, def:.14, escudo:5, fraco:['agua','luz'], xp:60 },
-  dragao:      { nome:'Dragão do Campanário', vel:13, hp:4500, atk:58, def:.12, escudo:8, fraco:['agua','luz','vento'], chefe:true, xp:200 },
+  slime:       { nome:'Slime', vel:7, hp:120, atk:20, def:.05, escudo:2, fraco:['fogo','raio'], xp:8, ouro:8 },
+  goblin:      { nome:'Goblin', vel:12, hp:150, atk:23, def:.05, escudo:2, fraco:['lamina','fogo'], xp:10, ouro:12 },
+  lagarto:     { nome:'Lagarto do Brejo', vel:13, hp:190, atk:28, def:.08, escudo:3, fraco:['vento','agua'], xp:14, ouro:14 },
+  javali:      { nome:'Javali do Mato', vel:10, hp:220, atk:31, def:.1, escudo:3, fraco:['fogo','lamina'], xp:16, ouro:16 },
+  caramujo:    { nome:'Caramujo', vel:6, hp:210, atk:28, def:.25, escudo:3, fraco:['fogo','raio'], xp:15, ouro:15 },
+  caranguejo:  { nome:'Caranguejo da Areia', vel:8, hp:230, atk:32, def:.18, escudo:3, fraco:['raio','impacto'], xp:17, ouro:18 },
+  esqueleto:   { nome:'Cavaleiro Esqueleto', vel:10, hp:250, atk:34, def:.14, escudo:4, fraco:['agua','luz','impacto'], xp:20, ouro:22 },
+  arqueiro:    { nome:'Arqueiro Esqueleto', vel:12, hp:200, atk:33, def:.05, escudo:3, fraco:['luz','vento'], xp:19, ouro:21 },
+  javalirei:   { nome:'Rei Javali', vel:12, hp:900, atk:50, def:.12, escudo:5, fraco:['fogo','lamina'], xp:60, ouro:120 },
+  caranguejorei:{ nome:'Couraça-mãe', vel:10, hp:960, atk:52, def:.2, escudo:5, fraco:['raio','impacto'], xp:60, ouro:120 },
+  armadurarei: { nome:'Capitão Oco', vel:13, hp:940, atk:53, def:.14, escudo:5, fraco:['agua','luz'], xp:60, ouro:120 },
+  dragao:      { nome:'Dragão do Campanário', vel:13, hp:4950, atk:58, def:.12, escudo:8, fraco:['agua','luz','vento'], chefe:true, xp:200, ouro:400 },
   mordrake: { nome:'Mordrake', vel:12, hp:2400, atk:60, def:.14, escudo:8, fraco:['luz','raio','agua','vento'], golpes:[
     ['Lâmina de bronze','lamina'], ['Punho de ferro','impacto'], ['Labareda','fogo',1], ['Presas da sombra','mordida'],
     ['Enchente','agua',1], ['Vendaval','vento',1], ['Terra partida','terra',1], ['Trovão','raio',1]] },
@@ -132,6 +186,7 @@ const GRUPO_TREINO = { nv:{ murilo:7, livia:7, ravi:7 }, evo:{ murilo:1, livia:1
   eq:{ murilo:{ arma:'espada2', escudo:'escudo2', armadura:'metal2' }, livia:{ arma:'cetro2', armadura:'tecido2' }, ravi:{ arma:'duplas2', armadura:'couro2' } } };
 
 const xpPara = n => 30 + 25 * n;
+const tecnicasDe = (id, nivel) => Object.keys(HEROIS[id].tec).filter(k => HEROIS[id].tec[k] <= nivel);
 // Ficha de um herói a partir do que está salvo. Conta: (sorteado + grau) x nível, mais eco e equipamento. Vida e PM nunca passam do máximo.
 function heroi(id, sv) {
   const h = HEROIS[id], n = (sv.nv?.[id] || 1) - 1, g = sv.evo?.[id] ? h.evo : {}, eco = ECOS[sv.ecos?.[id]], v = {};
@@ -142,7 +197,7 @@ function heroi(id, sv) {
     for (const e in sv.eq?.[id] || {}) v[k] += ITENS[sv.eq[id][e]]?.b[k] || 0;
   }
   return { id, lado:'h', nome:h.nome, arte:id + (sv.evo?.[id] ? '2' : ''), tipo:h.ataque, vel:v.vel, max:v.hp, pmMax:v.pm, atk:v.atk, mag:v.mag, def:v.def, res:v.res, sor:v.sor, v,
-    skills:[...h.skills, ...(eco ? [sv.ecos[id]] : []), ...(g.skill ? [g.skill] : [])],
+    skills:[...h.skills, ...(eco ? [sv.ecos[id]] : []), ...(g.skill ? [g.skill] : []), ...(g.tec ? [g.tec] : []), ...tecnicasDe(id, n + 1), ...(sv.magias?.[id] || [])],
     hp:Math.min(v.hp, sv.hp?.[id] ?? v.hp), pm:Math.min(v.pm, sv.pm?.[id] ?? v.pm) };
 }
 // XP por herói; quem terminou caído leva metade. Quem sobe enche a vida e o PM.
@@ -151,7 +206,7 @@ function ganharXp(sv, n, caidos = []) {
     const xp = caidos.includes(id) ? Math.ceil(n / 2) : n, de = sv.nv[id], antes = heroi(id, sv).v; sv.xp[id] += xp;
     while (sv.xp[id] >= xpPara(sv.nv[id]) && sv.nv[id] < 50) { sv.xp[id] -= xpPara(sv.nv[id]); sv.nv[id]++; }
     const subiu = sv.nv[id] - de, depois = heroi(id, sv).v; if (subiu) { delete sv.hp[id]; delete sv.pm[id]; }
-    return { id, xp, subiu, ganhos:Object.keys(ATR).filter(k => depois[k] > antes[k]).map(k => [k, depois[k] - antes[k]]) };
+    return { id, xp, subiu, novas:tecnicasDe(id, sv.nv[id]).filter(k => HEROIS[id].tec[k] > de), ganhos:Object.keys(ATR).filter(k => depois[k] > antes[k]).map(k => [k, depois[k] - antes[k]]) };
   });
 }
 const descansar = sv => { sv.hp = {}; sv.pm = {}; sv.pocao = 3; };
@@ -222,6 +277,7 @@ function agir(b, a, sk, alvoId) {
   if (!pode(b, a, sk)) throw Error('ação indisponível: ' + sk);
   a.pm -= s.pm; let extra = false;
   if (sk === 'defender') { a.guarda = true; a.pm = Math.min(a.pmMax, a.pm + 8); ev.push({ k:'guarda', id:a.id }); }
+  else if (s.medita) { a.pm = Math.min(a.pmMax, a.pm + s.medita); ev.push({ k:'guarda', id:a.id }); }
   else if (s.muralha) { b.muralha = a.muro = true; ev.push({ k:'guarda', id:a.id, grupo:true }); }
   else if (s.reviver) { if (s.item) b.pocao--; const al = acha(b, alvoId); if (!al.hp) al.t = 100 / al.vel; curar(al, al.max * s.reviver, ev); }
   else if (s.cura) vivos(b, 'h').forEach(x => curar(x, a[s.esc] * s.cura, ev));
@@ -244,10 +300,10 @@ function agirInimigo(b, a) {
     ato(nome, todos ? 'inimigos' : 'inimigo', tipo);
     if (todos) hs.forEach(h => ferir(b, a, h, a.atk, tipo, 0, ev)); else ferir(b, a, um(), a.atk * 1.7, tipo, 0, ev);
   } else if (a.chefe) {
-    if (a.carga) { ato('Sopro de Cinza', 'inimigos', 'fogo', true); hs.forEach(h => ferir(b, a, h, 270, 'fogo', 0, ev)); a.carga = false; a.passo = 0; }
+    if (a.carga) { ato('Sopro de Cinza', 'inimigos', 'fogo', true); hs.forEach(h => ferir(b, a, h, 390, 'fogo', 0, ev)); a.carga = false; a.passo = 0; }
     else if (a.passo === 3) { a.carga = true; ato('O peito está em brasa', 'si'); ev.push({ k:'carga', id:a.id }); }
-    else if (a.passo === 1) { ato('Rajada de asas', 'inimigos', 'impacto'); hs.forEach(h => ferir(b, a, h, 96, 'impacto', 0, ev)); a.passo++; }
-    else { const [n, t] = a.passo ? ['Mordida', 'mordida'] : ['Garra', 'lamina']; ato(n, 'inimigo', t); ferir(b, a, um(), 150, t, 0, ev); a.passo++; }
+    else if (a.passo === 1) { ato('Rajada de asas', 'inimigos', 'impacto'); hs.forEach(h => ferir(b, a, h, 140, 'impacto', 0, ev)); a.passo++; }
+    else { const [n, t] = a.passo ? ['Mordida', 'mordida'] : ['Garra', 'lamina']; ato(n, 'inimigo', t); ferir(b, a, um(), 215, t, 0, ev); a.passo++; }
   } else {
     const l = GOLPES_INI[a.arte], [nome, tipo, todos] = l[Math.floor(b.rnd() * l.length)];
     ato(nome, todos ? 'inimigos' : 'inimigo', tipo);
@@ -256,4 +312,4 @@ function agirInimigo(b, a) {
   a.t += 100 / a.vel;
   return ev;
 }
-if (typeof module !== 'undefined') module.exports = { ATR, ITENS, TIPO_ITEM, ESPACOS, EQ_INICIAL, GRUPO_TREINO, espacosDe, serve, donoDe, equipar, receber, premio, sortear, xpPara, GOLPES_INI, TIPOS, SKILLS, ECOS, INIMIGOS, ZONAS, FIXAS, TREINO, HEROIS, heroi, vivosTodos, ganharXp, descansar, guardar, fugir, novaBatalha, vivos, acha, fila, fim, proximo, agir, agirInimigo, pode };
+if (typeof module !== 'undefined') module.exports = { ATR, ITENS, TIPO_ITEM, ESPACOS, EQ_INICIAL, GRUPO_TREINO, espacosDe, serve, donoDe, equipar, receber, premio, moedas, ganharOuro, aVenda, comprar, CURSOS, aprender, MISSOES, aceitar, contarMissoes, entregar, tecnicasDe, sortear, xpPara, GOLPES_INI, TIPOS, SKILLS, ECOS, INIMIGOS, ZONAS, FIXAS, TREINO, HEROIS, heroi, vivosTodos, ganharXp, descansar, guardar, fugir, novaBatalha, vivos, acha, fila, fim, proximo, agir, agirInimigo, pode };

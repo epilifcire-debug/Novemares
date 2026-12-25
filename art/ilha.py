@@ -56,6 +56,10 @@ for gz in np.arange(1,D-1,1.3):
             elif u<.24:o('pedra',x,z,.4+rs.rand()*.6)
         elif u<.085:o('arvore',x,z,.8+rs.rand()*.35)
         elif u<.15:o('moita',x,z,.8+rs.rand()*.4)
+# casas acrescentadas depois: entram por ultimo, e so somem as arvores em cima delas, para o resto da ilha nao mudar
+for x,z,s,c in ((50.8,31.4,1,3),):
+    O[:]=[q for q in O if q[0] in(3,4,5,6,9,10,11,12,13,14) or abs(q[1]-x)>2.9 or not -2.6<q[2]-z<3.4];o('casa',x,z,s,c)
+O[:]=[q for q in O if q[0] in(3,4,5,6,9,10,11,12,13,14) or abs(q[1]-9.4)>2.6 or not 30.4<q[2]<34.6]   # frente do bar de Samambaia: estava tampada por pinheiros
 # ---- colisao e zonas (na resolucao de 16 px por quadro)
 P=16;zz,xx=np.mgrid[0:D*P,0:W*P]/P+1/32;up=lambda a:a[np.minimum((zz*R).astype(int),D*R-1),np.minimum((xx*R).astype(int),W*R-1)]
 bl=(up(costa)<.012)|(up(H)>.45)
