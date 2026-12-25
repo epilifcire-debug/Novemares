@@ -1,6 +1,7 @@
 # Murilo correndo nas 4 direcoes, cavaleiro e paladino. Com o servidor em site/ na porta 8123.
 import asyncio,sys
 from playwright.async_api import async_playwright
+import sem_abertura
 from PIL import Image
 ERR=[]
 async def main():

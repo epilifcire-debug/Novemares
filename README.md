@@ -9,6 +9,9 @@ RPG original de fantasia medieval em pixel art, com exploração em mapa e batal
 - `docs/projetos/`: planos e revisões.
 - `node teste.js`: equilíbrio, mapa, salvo e encontros. `testes-tela/`: partidas automáticas no tamanho de celular.
 
+- `site/abertura.mp4`: versão leve do vídeo de `video/`, só na primeira vez ou em "Ver a abertura".
+- `site/sw.js` e `manifest.webmanifest`: instalação no celular, jogo sem internet e aviso de versão nova. Ao mudar a versão, troque no `index.html` e no `sw.js`; `node teste.js` confere.
+
 O jogo não usa servidor nem variáveis de ambiente: o progresso fica no navegador do jogador.
 
 Base dos primeiros bonecos em pixel art: nb3-pixel-character-craft (arte CC0).

@@ -1,6 +1,7 @@
 # Uma luta com cada grupo de monstros: foto parado e no golpe, e o rosto na fila. Servidor em site/ na porta 8123, a partir da raiz.
 import asyncio,sys,json,subprocess
 from playwright.async_api import async_playwright
+import sem_abertura
 from PIL import Image
 ERR=[];T=[('tarde',['slime','slime']),('tarde',['slime','goblin']),('floresta',['lagarto','lagarto']),('floresta',['javali','goblin']),('praia',['caranguejo','caramujo']),('serra',['esqueleto','arqueiro']),('floresta',['javalirei']),('praia',['caranguejorei']),('serra',['armadurarei']),('gruta',['dragao'])]
 x,y=json.loads(subprocess.run(['node','-e',"global.ILHA=require('./site/ilha.js');Object.assign(global,require('./site/engine.js'));const M=require('./site/mapa.js');for(let y=560;y<900;y+=8)for(let x=300;x<760;x+=8){let ok=true;for(let i=-72;i<=72;i+=4)if(!M.livre(x+i,y)||M.celula(x+i,y)!==2)ok=false;if(ok){console.log(JSON.stringify([x,y]));process.exit()}}"],capture_output=True,text=True).stdout)

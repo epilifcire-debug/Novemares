@@ -1,6 +1,7 @@
 # No treino, cada herói ataca, solta magia e defende; guarda um quadro de cada pose.
 import asyncio,sys
 from playwright.async_api import async_playwright
+import sem_abertura
 from PIL import Image
 ERR=[];MAG={"Murilo":"muralha","Lívia":"jato","Ravi":"faisca"}
 async def main():

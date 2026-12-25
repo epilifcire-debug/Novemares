@@ -1,6 +1,7 @@
 # Jogo novo: ficha sorteada, começo, grupo, troca de item, vitória com nível e prêmio; e salvo antigo. Servidor em site/ na porta 8123.
 import asyncio,sys,json
 from playwright.async_api import async_playwright
+import sem_abertura
 from PIL import Image
 ERR=[];C="sete-sinos-2"
 async def main():

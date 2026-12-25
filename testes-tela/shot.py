@@ -1,6 +1,7 @@
 # Joga o capítulo 1 inteiro no celular, andando pelo mapa com o teclado e um caminho calculado.
 import asyncio,sys,json,subprocess
 from playwright.async_api import async_playwright
+import sem_abertura
 ROTA=json.loads(subprocess.run(['node','-e','''
 global.ILHA=require('./site/ilha.js');Object.assign(global,require('./site/engine.js'));const M=require('./site/mapa.js');
 const lugar=id=>(M.GENTES.concat(M.MONSTROS)).find(g=>g.id===id);

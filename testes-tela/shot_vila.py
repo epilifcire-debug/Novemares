@@ -1,6 +1,7 @@
 # Entra em cada tipo de casa pela porta, compra, aprende, aceita e entrega missão, dorme, perde uma luta e acorda na pousada. Servidor em site/ na porta 8123.
 import asyncio,sys,json,subprocess
 from playwright.async_api import async_playwright
+import sem_abertura
 from PIL import Image
 ERR=[];C="sete-sinos-2"
 P={c["id"]:c for c in json.loads(subprocess.run(['node','-e',"global.ILHA=require('./site/ilha.js');Object.assign(global,require('./site/engine.js'));console.log(JSON.stringify(require('./site/mapa.js').CASAS))"],capture_output=True,text=True).stdout)}

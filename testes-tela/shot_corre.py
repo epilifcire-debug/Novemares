@@ -1,5 +1,6 @@
 import asyncio,sys
 from playwright.async_api import async_playwright
+import sem_abertura
 from PIL import Image
 ERR=[]
 async def main():

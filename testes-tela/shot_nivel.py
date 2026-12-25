@@ -1,6 +1,7 @@
 # Cores de nível: grupo nível 3 (vermelho), 5 (amarelo), 8 (branco), 12 (verde) contra esqueleto; vitória com bônus e mural do bar. Servidor em site/ na porta 8123.
 import asyncio,sys
 from playwright.async_api import async_playwright
+import sem_abertura
 from PIL import Image
 ERR=[]
 async def main():

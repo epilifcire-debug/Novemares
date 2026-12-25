@@ -68,3 +68,11 @@ console.log('ok');
  for(const c of M.CASAS)if(c.casa==='ferreiro'||c.casa==='joias')A(G.aVenda(s,c.vila,c.casa==='joias').length,'loja vazia '+c.id);for(const c of M.CASAS)if(c.casa==='bar')A(Object.values(G.MISSOES).some(m=>m.vila===c.vila))}
 // ---- encontros: quanto se anda, em média, entre uma luta e outra (folga de 220 px + sorteio a cada 16 px)
 for(const z of[2,3,4,5]){const c=G.ZONAS[z].chance;let t=0;for(let i=0;i<4000;i++){let d=220;while(rnd()>=c)d+=16;t+=d}const q=t/4000/16;console.log('zona',z,'chance',(c*100)+'% por passo, luta a cada',q.toFixed(0),'passos');A(q>25&&q<60,'encontros demais ou de menos');A(!G.ZONAS[z].grupos.flat().some(i=>/rei$|dragao|mordrake/.test(i)),'chefe não pode ser sorteado')}
+// app instalável: mesma versão em tudo, e o modo sem internet guarda todas as artes
+{ const fs = require('fs'), v = 'site/', html = fs.readFileSync(v + 'index.html', 'utf8'), sw = fs.readFileSync(v + 'sw.js', 'utf8'), assert = require('assert');
+  const V = /VERSAO='v([\d.]+)'/.exec(html)[1];
+  assert.deepStrictEqual([...new Set([...html.matchAll(/\?v=([\d.]+)/g)].map(m => m[1]))], [V], 'versões diferentes no index');
+  assert.strictEqual(/const V = '([\d.]+)'/.exec(sw)[1], V, 'sw.js com outra versão');
+  assert.deepStrictEqual(JSON.parse(/const ARTE = (\[.*?\]);/.exec(sw)[1]), fs.readdirSync(v + 'art').sort(), 'sw.js com lista de artes antiga');
+  JSON.parse(fs.readFileSync(v + 'manifest.webmanifest')).icons.forEach(i => assert(fs.existsSync(v + i.src)));
+  console.log('app ok', V); }

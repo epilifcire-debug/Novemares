@@ -1,6 +1,7 @@
 # Filma dano e morte dos 7 monstros comuns e do javali. Servidor em site/ na porta 8123, a partir da raiz.
 import asyncio,sys
 from playwright.async_api import async_playwright
+import sem_abertura
 from PIL import Image
 ERR=[];N=['slime','goblin','lagarto','caramujo','caranguejo','esqueleto','arqueiro','javali']
 async def main():

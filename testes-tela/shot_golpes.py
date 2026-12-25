@@ -1,5 +1,6 @@
 import asyncio
 from playwright.async_api import async_playwright
+import sem_abertura
 from PIL import Image
 async def main():
     async with async_playwright() as p:
