@@ -11,6 +11,6 @@ RPG original de fantasia medieval em pixel art, com exploração em mapa e batal
 
 O jogo não usa servidor nem variáveis de ambiente: o progresso fica no navegador do jogador.
 
-Os bonecos dos moradores são derivados do nb3-pixel-character-craft (arte CC0).
+Base dos primeiros bonecos em pixel art: nb3-pixel-character-craft (arte CC0).
 
 by: efcsys, https://www.efcsys.com
