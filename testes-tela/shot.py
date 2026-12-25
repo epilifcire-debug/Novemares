@@ -18,7 +18,9 @@ async def main(w,h,ate=99,de=0,salvo=None):
         async def S(n):
             if n not in F:F.add(n);await pg.screenshot(path=f"/tmp/{w}_{n}.png")
         await S("a_titulo");print(w,"larg",await pg.evaluate("document.documentElement.scrollWidth"))
-        await pg.click("#ini");await pg.wait_for_timeout(400);await S("b_mapa");print("alt mapa",await pg.evaluate("document.documentElement.scrollHeight"))
+        await pg.click("#ini");await pg.wait_for_timeout(200)
+        if await pg.query_selector("#comeca"):await pg.click("#comeca")
+        await pg.wait_for_timeout(300);await S("b_mapa");print("alt mapa",await pg.evaluate("document.documentElement.scrollHeight"))
         lutas=[0]
         async def pos():return await pg.evaluate("(()=>{const d=JSON.parse(localStorage['sete-sinos-2']||'{}');return [d.x,d.y]})()")
         async def luta():
@@ -58,13 +60,14 @@ async def main(w,h,ate=99,de=0,salvo=None):
                     await pg.click('#ok');await pg.wait_for_selector('#dir');continue
                 x,y=await pg.evaluate("window.__pos()");dx,dy=c[i][0]-x,c[i][1]-y
                 if abs(dx)<7 and abs(dy)<7:i+=1;continue
-                par=par+1 if ult==(round(x),round(y)) else 0;ult=(round(x),round(y))
+                par=par+1 if ult==(round(x),round(y)) else max(0,par-3);ult=(round(x),round(y))
                 if par>400:await pg.screenshot(path='/tmp/trava.png');print('PRESO em',x,y,'indo para',c[i],et['id'],await pg.evaluate('document.querySelector("#painel").innerText.slice(0,120)'));raise SystemExit(1)
                 q=set()
                 if dx>3:q.add("ArrowRight")
                 if dx<-3:q.add("ArrowLeft")
                 if dy>3:q.add("ArrowDown")
                 if dy<-3:q.add("ArrowUp")
+                if par%60>20:q={(('ArrowUp','ArrowDown') if abs(dx)>abs(dy) else ('ArrowLeft','ArrowRight'))[par//60%2]}   # preso na quina: tenta de lado
                 for k in press-q:await pg.keyboard.up(k)
                 for k in q-press:await pg.keyboard.down(k)
                 press=q;await pg.wait_for_timeout(9)
@@ -88,7 +91,11 @@ async def main(w,h,ate=99,de=0,salvo=None):
                         if await pg.query_selector("#vai"):await pg.click("#vai");await pg.wait_for_timeout(1100);await S("x_mordrake") if _==1 else None
                     print((await pg.inner_text("#painel"))[:60].replace("\n"," "));break
                 await pg.wait_for_selector("#grupob");await pg.click("#grupob");await S("g_grupo")
+                for h in("murilo","livia","ravi"):
+                    await pg.click(f"[data-aba={h}]")
+                    if await pg.query_selector("[data-s]"):break
                 if await pg.query_selector("[data-s]"):await pg.click("[data-s]");await pg.wait_for_selector("#ok");await pg.wait_for_timeout(500);await S("h_evolui");await pg.click("#ok")
+                else:await pg.click("#volta2")
                 await pg.wait_for_selector("#dir")
             else:
                 await pg.click("#falar");await pg.wait_for_selector("#vai");await S("k_fala");await pg.click("#pula");await pg.wait_for_selector("#dir")

@@ -4,7 +4,8 @@ const VILAS = {
   javali:     { vila:'Vila Samambaia', onde:'na floresta, a oeste', anciao:'anc3', eco:'urbano' },
   armadura:   { vila:'Vila Cascalho', onde:'no pé da serra, a nordeste', anciao:'anc4', eco:'baltazar' },
 };
-const novoJogo = () => ({ v:2, x:480, y:590, nivel:1, xp:0, evo:{}, marcas:0, achados:[], ecos:{}, feitos:{}, falou:{}, hp:{}, pm:{}, pocao:3, fim:false });
+const tresDe = v => Object.fromEntries(Object.keys(HEROIS).map(h => [h, v]));
+const novoJogo = rnd => ({ v:2, comecou:false, x:480, y:590, st:sortear(rnd), nv:tresDe(1), xp:tresDe(0), eq:JSON.parse(JSON.stringify(EQ_INICIAL)), bolsa:Object.values(EQ_INICIAL).flatMap(e => Object.values(e)), novo:false, evo:{}, marcas:0, achados:[], ecos:{}, feitos:{}, falou:{}, hp:{}, pm:{}, pocao:3, fim:false });
 
 const celula = (x, y) => { const i = Math.floor(x / 8), j = Math.floor(y / 8); return i < 0 || j < 0 || i >= ILHA.w || j >= ILHA.h ? 0 : +ILHA.grade[j * ILHA.w + i]; };
 const pontos = o => Object.entries(o).map(([id, [x, z]]) => ({ id, x:x * 16, y:z * 16 }));
@@ -55,8 +56,8 @@ function conversar(id, sv) {
     return { falas:l('Os ecos falam mais alto quando alguém os leva junto. Escolha quem carrega cada um em "Grupo".') };
   }
   if (id === 'rainha') {
-    if (!sv.falou.rainha) return { falas:l('Murilo, graças aos céus. O sino de Pedralva se calou esta madrugada, e a Cinza já aparece no mar.', ['murilo','Eu jurei proteger aquele campanário, majestade. Me diga para onde ir.'], 'Um dragão levou o sino para a gruta da serra. A sentinela só abre a passagem para quem provar valor nas três vilas da ilha.', ['ravi','Três vilas, três problemas. Parece até férias.'], ['livia','Eu cuido das feridas de vocês. Só não corram na minha frente.'], 'Levem o eco de Celeste, a curandeira. Ela levanta quem cair.'),
-      fim:() => { sv.falou.rainha = true; sv.achados.push('celeste'); sv.ecos.murilo = 'celeste'; return 'Eco de Celeste recebido'; } };
+    if (!sv.falou.rainha) return { falas:l('Murilo, graças aos céus. O sino de Pedralva se calou esta madrugada, e a Cinza já aparece no mar.', ['murilo','Eu jurei proteger aquele campanário, majestade. Me diga para onde ir.'], 'Um dragão levou o sino para a gruta da serra. A sentinela só abre a passagem para quem provar valor nas três vilas da ilha.', ['ravi','Três vilas, três problemas. Parece até férias.'], ['livia','Eu cuido das feridas de vocês. Só não corram na minha frente.'], 'Levem o eco de Celeste, a curandeira. Ela levanta quem cair. E este pingente é da família: usem.'),
+      fim:() => { sv.falou.rainha = true; sv.achados.push('celeste'); sv.ecos.murilo = 'celeste'; receber(sv, ['pingreal']); return 'Eco de Celeste e Pingente Real recebidos'; } };
     if (sv.feitos.dragao) return { falas:l('Ouçam! Pedralva canta de novo. Descansem hoje: ainda faltam seis sinos.') };
     return { falas:l(faltam(sv).length ? 'Siga pelas estradas: nelas os monstros não atacam. Cada vila tem uma cama esperando por vocês.' : 'As três vilas falam de vocês. Agora, a gruta. Voltem inteiros.') };
   }
@@ -79,10 +80,20 @@ const DEPOIS_DO_DRAGAO = [
 function lerSalvo(d) {
   const s = novoJogo(); if (!d || typeof d !== 'object' || d.v !== 2) return s;
   const n = (v, a, b, p) => Number.isFinite(+v) ? Math.min(b, Math.max(a, +v)) : p;
-  s.nivel = Math.floor(n(d.nivel, 1, 50, 1)); s.xp = n(d.xp, 0, 5000, 0); s.marcas = Math.floor(n(d.marcas, 0, 3, 0)); s.pocao = Math.floor(n(d.pocao, 0, 3, 3)); s.fim = !!d.fim;
+  // nível e XP eram do grupo inteiro até a v0.11: valem para os três
+  for (const h in HEROIS) {
+    s.nv[h] = Math.floor(n(d.nv?.[h] ?? d.nivel, 1, 50, 1)); s.xp[h] = Math.floor(n(typeof d.xp === 'object' ? d.xp?.[h] : d.xp, 0, xpPara(s.nv[h]) - 1, 0));
+    for (const k in ATR) { const [a, b] = HEROIS[h].faixa[k]; if (d.st?.[h]?.[k] != null) s.st[h][k] = Math.round(n(d.st[h][k], a, b, s.st[h][k])); }
+  }
+  s.comecou = !!(d.comecou || d.falou?.rainha); s.novo = !!d.novo; s.marcas = Math.floor(n(d.marcas, 0, 3, 0)); s.pocao = Math.floor(n(d.pocao, 0, 3, 3)); s.fim = !!d.fim;
   for (const h in HEROIS) { if (d.evo?.[h]) s.evo[h] = true; if (d.hp?.[h] != null) s.hp[h] = n(d.hp[h], 1, 9999, 1); if (d.pm?.[h] != null) s.pm[h] = n(d.pm[h], 0, 999, 0); }
   for (const k in FIXAS) if (d.feitos?.[k]) s.feitos[k] = true;
   if (d.falou?.rainha) s.falou.rainha = true;
+  // a bolsa manda: só fica equipado o que está nela, no espaço certo e uma vez
+  if (Array.isArray(d.bolsa)) s.bolsa = [...new Set([...s.bolsa, ...d.bolsa.filter(i => typeof i === 'string' && Object.hasOwn(ITENS, i))])];
+  if (s.falou.rainha) receber(s, ['pingreal']);
+  for (const k in s.feitos) receber(s, FIXAS[k].premio);
+  const emUso = new Set(); if (d.eq && typeof d.eq === 'object') for (const h in HEROIS) for (const e of espacosDe(h)) { const i = d.eq[h]?.[e]; if (s.bolsa.includes(i) && !emUso.has(i) && serve(h, e, i)) { s.eq[h][e] = i; emUso.add(i); } }
   if (Array.isArray(d.achados)) s.achados = [...new Set(d.achados)].filter(e => ECOS[e]);
   const usados = new Set(); for (const h in HEROIS) { const e = d.ecos?.[h]; if (s.achados.includes(e) && !usados.has(e)) { s.ecos[h] = e; usados.add(e); } }
   if (Number.isFinite(d.x) && Number.isFinite(d.y) && livre(d.x, d.y)) { s.x = d.x; s.y = d.y; }

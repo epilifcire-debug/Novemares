@@ -15,13 +15,19 @@ function luta(def,modo,sv){const b=G.novaBatalha(def,sv,rnd);let n=0;
  return {ok:G.fim(b)==='vitoria',n,b}}
 // ---- capítulo inteiro nas 6 ordens de vilas, vida e PM continuando entre as lutas
 const ordens=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].map(o=>o.map(i=>Object.keys(M.VILAS)[i])),zona={caranguejo:3,javali:4,armadura:5};
-function capitulo(ordem,modo,esq=2){const sv=M.novoJogo();let perdas=0;const quer=['livia','murilo','ravi'];M.conversar('rainha',sv).fim();
- const vence=def=>{for(let t=0;t<40;t++){const r=luta(def,modo,sv);if(r.ok){G.guardar(r.b,sv);G.ganharXp(sv,def.inimigos.reduce((s,i)=>s+G.INIMIGOS[i].xp,0));return}perdas++;G.descansar(sv);if(t>25)return perdas+=99}};
- for(const k of ordem){for(let i=0;i<esq;i++){const g=G.ZONAS[zona[k]].grupos;vence({inimigos:g[Math.floor(rnd()*g.length)]})}G.descansar(sv);vence(G.FIXAS[k]);sv.feitos[k]=true;sv.evo[quer.shift()]=true;M.conversar(M.VILAS[k].anciao,sv).fim();const livreH=Object.keys(G.HEROIS).find(h=>!sv.ecos[h]);if(livreH)sv.ecos[livreH]=M.VILAS[k].eco;G.descansar(sv)}
- const nv=sv.nivel,r=luta(G.FIXAS.dragao,modo,sv);return{perdas,nv,ok:r.ok,n:r.n}}
+const soma=i=>Object.entries(G.ITENS[i].b).reduce((s,[k,v])=>s+v*({hp:.12,pm:.4,vel:3,sor:.7}[k]||1),0);
+const veste=sv=>{for(const h in G.HEROIS)for(const e of G.espacosDe(h)){const l=sv.bolsa.filter(i=>G.serve(h,e,i)&&(!G.donoDe(sv,i)||G.donoDe(sv,i)[0]===h&&G.donoDe(sv,i)[1]===e)).sort((a,b)=>soma(b)-soma(a));if(l[0])A(G.equipar(sv,h,e,l[0]))}
+ const us=Object.values(sv.eq).flatMap(e=>Object.values(e));A(new Set(us).size===us.length&&us.every(i=>sv.bolsa.includes(i)),'item duplicado')};
+const ficha=q=>Object.fromEntries(Object.entries(G.HEROIS).map(([h,d])=>[h,Object.fromEntries(Object.entries(d.faixa).map(([k,f])=>[k,f[q]]))]));
+function capitulo(ordem,modo,{esq=2,st,equipa=true}={}){const sv=M.novoJogo(rnd);if(st)sv.st=st;let perdas=0;const quer=['livia','murilo','ravi'];M.conversar('rainha',sv).fim();
+ const vence=def=>{for(let t=0;t<40;t++){const r=luta(def,modo,sv);if(r.ok){G.guardar(r.b,sv);G.ganharXp(sv,def.inimigos.reduce((s,i)=>s+G.INIMIGOS[i].xp,0),G.vivosTodos(r.b).filter(h=>!h.hp).map(h=>h.id));G.premio(sv,def,Object.keys(G.FIXAS).find(k=>G.FIXAS[k]===def),rnd);if(equipa)veste(sv);return}perdas++;G.descansar(sv);if(t>25)return perdas+=99}};
+ for(const k of ordem){for(let i=0;i<esq;i++){const g=G.ZONAS[zona[k]].grupos;vence({cena:G.ZONAS[zona[k]].cena,inimigos:g[Math.floor(rnd()*g.length)]})}G.descansar(sv);vence(G.FIXAS[k]);sv.feitos[k]=true;sv.evo[quer.shift()]=true;M.conversar(M.VILAS[k].anciao,sv).fim();const livreH=Object.keys(G.HEROIS).find(h=>!sv.ecos[h]);if(livreH)sv.ecos[livreH]=M.VILAS[k].eco;G.descansar(sv)}
+ const nv=Math.min(...Object.values(sv.nv)),r=luta(G.FIXAS.dragao,modo,sv),hs=G.vivosTodos(r.b);return{perdas,nv,ok:r.ok,n:r.n,vida:hs.reduce((s,h)=>s+h.hp/h.max,0)/3}}
 for(const o of ordens){let p=0,d=0,t=0,nv=0;for(let i=0;i<120;i++){const r=capitulo(o,'bom');p+=r.perdas;d+=r.ok;t+=r.n;nv+=r.nv}
  console.log(o.join(' > ').padEnd(34),'derrotas no caminho',(p/120).toFixed(2),'nível',(nv/120).toFixed(1),'dragão',(d/1.2).toFixed(0)+'%','turnos',(t/120).toFixed(0));A(p/120<1,'caminho difícil demais');A(d/120>=.7,'dragão difícil demais')}
 {let d=0;for(let i=0;i<120;i++)d+=capitulo(ordens[0],'sotapa').ok;console.log('só atacando, dragão',(d/1.2).toFixed(0)+'%');A(d/120<=.35,'dragão fácil demais')}
+for(const[nome,o,min]of[['ficha mínima',{st:ficha(0)},.5],['ficha máxima',{st:ficha(1)},.7],['mínima, sem trocar item',{st:ficha(0),equipa:false},0],['sorteada, sem trocar item',{equipa:false},0]]){let d=0,p=0,t=0,v=0;for(let i=0;i<120;i++){const r=capitulo(ordens[i%6],'bom',o);d+=r.ok;p+=r.perdas;t+=r.n;v+=r.vida}
+ console.log(nome.padEnd(28),'derrotas no caminho',(p/120).toFixed(2),'dragão',(d/1.2).toFixed(0)+'%','turnos',(t/120).toFixed(0),'vida no fim',(v/1.2).toFixed(0)+'%');A(d/120>=min,nome)}
 // ---- mapa: do início dá para chegar perto de todos, usando a mesma colisão do jogo
 {const s=M.novoJogo();A(M.livre(s.x,s.y),'início preso');const vis=new Set(),q=[[s.x,s.y]];vis.add(s.x+','+s.y);while(q.length){const[x,y]=q.pop();for(const[a,b]of[[4,0],[-4,0],[0,4],[0,-4]]){const k=(x+a)+','+(y+b);if(!vis.has(k)&&M.livre(x+a,y+b)){vis.add(k);q.push([x+a,y+b])}}}
  const P=[...vis].map(k=>k.split(',').map(Number));for(const g of M.GENTES)A(P.some(([x,y])=>Math.hypot(x-g.x,y-g.y)<24),'sem acesso a '+g.id);for(const m of M.MONSTROS)A(P.some(([x,y])=>Math.hypot(x-m.x,y-m.y)<18),'sem acesso a '+m.id);
@@ -32,6 +38,13 @@ for(const o of ordens){let p=0,d=0,t=0,nv=0;for(let i=0;i<120;i++){const r=capit
  const c=M.lerSalvo(JSON.parse(JSON.stringify(s)));A(c.feitos.dragao&&c.ecos.murilo==='celeste')}
 for(const i in G.INIMIGOS)A(G.INIMIGOS[i].golpes||G.INIMIGOS[i].chefe||G.GOLPES_INI[i]?.length,'sem golpes: '+i);
 {const usados=new Set(Object.values(G.ZONAS).flatMap(z=>z.grupos.flat()).concat(Object.values(G.FIXAS).flatMap(f=>f.inimigos),G.TREINO.inimigos));for(const i in G.INIMIGOS)A(usados.has(i),'nunca aparece: '+i)}
+// ---- salvo da v0.11, só com nível do grupo: mantém nível e chefes, ganha ficha e itens, e ler de novo não muda nada
+{const v={v:2,x:480,y:590,nivel:4,xp:20,evo:{murilo:true},achados:['celeste'],ecos:{murilo:'celeste'},feitos:{javali:true},falou:{rainha:true}},a=M.lerSalvo(v),b=M.lerSalvo(JSON.parse(JSON.stringify(a)));
+ A.deepEqual(a,b);A(a.comecou&&a.nv.ravi===4&&a.xp.livia===20&&a.bolsa.includes('couro2')&&a.bolsa.includes('pingreal')&&a.eq.murilo.arma==='espada1'&&a.ecos.murilo==='celeste');
+ const c=M.lerSalvo({...a,bolsa:['espada1','xx','constructor',7],eq:{murilo:{arma:'cetro1',ac1:'pingreal',ac2:'pingreal'},ravi:{ac1:'pingreal',escudo:'escudo1'}}});A(c.eq.murilo.arma==='espada1'&&c.eq.murilo.ac1==='pingreal'&&!c.eq.murilo.ac2&&!c.eq.ravi.ac1&&!c.eq.ravi.escudo);
+ A(G.equipar(a,'murilo','ac1','pingreal'));A(G.equipar(a,'ravi','ac2','pingreal')&&!a.eq.murilo.ac1);A(!G.equipar(a,'livia','arma','espada1')&&!G.equipar(a,'murilo','arma','espada3'));
+ for(let i=0;i<300;i++){const s=G.sortear(rnd);for(const h in s)for(const k in G.ATR){const[p,q]=G.HEROIS[h].faixa[k];A(s[h][k]>=p&&s[h][k]<=q)}}
+ const e=M.novoJogo(rnd),g=G.ganharXp(e,60,['ravi']);A(g[0].subiu===1&&e.nv.ravi===1&&e.xp.ravi===30);const tr=G.novaBatalha(G.TREINO,G.GRUPO_TREINO,rnd);A(tr.u.every(x=>x.lado==='i'||Object.values(x.v).every(Number.isFinite)))}
 console.log('ok');
 // ---- encontros: quanto se anda, em média, entre uma luta e outra (folga de 220 px + sorteio a cada 16 px)
 for(const z of[2,3,4,5]){const c=G.ZONAS[z].chance;let t=0;for(let i=0;i<4000;i++){let d=220;while(rnd()>=c)d+=16;t+=d}const q=t/4000/16;console.log('zona',z,'chance',(c*100)+'% por passo, luta a cada',q.toFixed(0),'passos');A(q>25&&q<60,'encontros demais ou de menos');A(!G.ZONAS[z].grupos.flat().some(i=>/rei$|dragao|mordrake/.test(i)),'chefe não pode ser sorteado')}

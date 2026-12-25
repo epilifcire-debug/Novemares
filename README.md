@@ -3,7 +3,7 @@
 RPG original de fantasia medieval em pixel art, com exploração em mapa e batalha por turnos. Capítulo 1 jogável.
 
 - `site/`: o jogo (HTML, CSS e JavaScript, sem etapa de build). Abra com `python3 -m http.server 8123 --directory site`.
-- `site/engine.js`: regras de combate, classes, golpes e monstros. `site/mapa.js`: ilha, moradores e história.
+- `site/engine.js`: status, níveis, itens, regras de combate, classes, golpes e monstros. `site/mapa.js`: ilha, moradores e história.
 - `arte-gemini/`: artes originais dos heróis e os scripts que recortam para o jogo (`corta.py`, `anda.py`, `monstros.py`).
 - `art/` e `art2d/`: geradores da ilha, dos cenários e dos monstros comuns provisórios.
 - `docs/projetos/`: planos e revisões.
