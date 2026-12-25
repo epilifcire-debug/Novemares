@@ -41,12 +41,17 @@ const ECOS = {
 };
 
 const INIMIGOS = {
-  javali:      { nome:'Javali de Espinhos', vel:10, hp:230, atk:32, def:.1, escudo:3, fraco:['fogo','lamina'], xp:16 },
-  caranguejo:  { nome:'Caranguejo-couraça', vel:8, hp:260, atk:34, def:.2, escudo:4, fraco:['raio','impacto'], xp:18 },
-  armadura:    { nome:'Armadura Oca', vel:11, hp:240, atk:34, def:.12, escudo:4, fraco:['agua','luz'], xp:20 },
-  javalirei:   { arte:'javali', nome:'Rei Javali', vel:12, hp:760, atk:44, def:.12, escudo:5, fraco:['fogo','lamina'], xp:60 },
-  caranguejorei:{ arte:'caranguejo', nome:'Couraça-mãe', vel:10, hp:820, atk:46, def:.2, escudo:5, fraco:['raio','impacto'], xp:60 },
-  armadurarei: { arte:'armadura', nome:'Capitão Oco', vel:13, hp:780, atk:46, def:.14, escudo:5, fraco:['agua','luz'], xp:60 },
+  slime:       { nome:'Slime', vel:7, hp:120, atk:20, def:.05, escudo:2, fraco:['fogo','raio'], xp:8 },
+  goblin:      { nome:'Goblin', vel:12, hp:150, atk:23, def:.05, escudo:2, fraco:['lamina','fogo'], xp:10 },
+  lagarto:     { nome:'Lagarto do Brejo', vel:13, hp:190, atk:28, def:.08, escudo:3, fraco:['vento','agua'], xp:14 },
+  javali:      { nome:'Javali do Mato', vel:10, hp:220, atk:31, def:.1, escudo:3, fraco:['fogo','lamina'], xp:16 },
+  caramujo:    { nome:'Caramujo', vel:6, hp:210, atk:28, def:.25, escudo:3, fraco:['fogo','raio'], xp:15 },
+  caranguejo:  { nome:'Caranguejo da Areia', vel:8, hp:230, atk:32, def:.18, escudo:3, fraco:['raio','impacto'], xp:17 },
+  esqueleto:   { nome:'Cavaleiro Esqueleto', vel:10, hp:250, atk:34, def:.14, escudo:4, fraco:['agua','luz','impacto'], xp:20 },
+  arqueiro:    { nome:'Arqueiro Esqueleto', vel:12, hp:200, atk:33, def:.05, escudo:3, fraco:['luz','vento'], xp:19 },
+  javalirei:   { nome:'Rei Javali', vel:12, hp:760, atk:44, def:.12, escudo:5, fraco:['fogo','lamina'], xp:60 },
+  caranguejorei:{ nome:'Couraça-mãe', vel:10, hp:820, atk:46, def:.2, escudo:5, fraco:['raio','impacto'], xp:60 },
+  armadurarei: { nome:'Capitão Oco', vel:13, hp:780, atk:46, def:.14, escudo:5, fraco:['agua','luz'], xp:60 },
   dragao:      { nome:'Dragão do Campanário', vel:13, hp:3600, atk:58, def:.12, escudo:8, fraco:['agua','luz','vento'], chefe:true, xp:200 },
   mordrake: { nome:'Mordrake', vel:12, hp:2400, atk:60, def:.14, escudo:8, fraco:['luz','raio','agua','vento'], golpes:[
     ['Lâmina de bronze','lamina'], ['Punho de ferro','impacto'], ['Labareda','fogo',1], ['Presas da sombra','mordida'],
@@ -54,16 +59,24 @@ const INIMIGOS = {
 };
 // [nome, tipo, acerta todos?]
 const GOLPES_INI = {
+  slime:      [['Pulo pegajoso','impacto'], ['Cuspe','agua']],
+  goblin:     [['Porretada','impacto'], ['Mordida','mordida'], ['Punhado de terra','terra']],
+  lagarto:    [['Mordida','mordida'], ['Garra','lamina'], ['Rabada','impacto']],
   javali:     [['Chifrada','impacto'], ['Mordida','mordida'], ['Pisão','terra',1]],
+  caramujo:   [['Cascada','impacto'], ['Rastro de gosma','agua',1]],
   caranguejo: [['Pinça','lamina'], ['Pancada','impacto'], ['Onda de areia','agua',1]],
-  armadura:   [['Estocada','lamina'], ['Chama fria','fogo'], ['Espada giratória','vento',1]],
+  esqueleto:  [['Espadada','lamina'], ['Escudada','impacto'], ['Giro de ossos','vento',1]],
+  arqueiro:   [['Flechada','flecha'], ['Flecha de fogo','fogo'], ['Chuva de flechas','flecha',1]],
+  javalirei:  [['Investida','impacto'], ['Presas','mordida'], ['Pisão','terra',1]],
+  caranguejorei:[['Pinça','lamina'], ['Pancada','impacto'], ['Onda de areia','agua',1]],
+  armadurarei:[['Estocada','lamina'], ['Chama fria','fogo'], ['Lança giratória','vento',1]],
 };
 // O que aparece ao andar, por zona do mapa. Zona 1 (estrada e vilas) não tem encontro.
 const ZONAS = {
-  2: { cena:'tarde',    chance:.035, grupos:[['javali'], ['javali'], ['caranguejo']] },
-  3: { cena:'praia',    chance:.05,  grupos:[['caranguejo'], ['caranguejo','caranguejo']] },
-  4: { cena:'floresta', chance:.05,  grupos:[['javali'], ['javali','javali']] },
-  5: { cena:'serra',    chance:.05,  grupos:[['armadura'], ['armadura','armadura']] },
+  2: { cena:'tarde',    chance:.035, grupos:[['slime'], ['slime','slime'], ['goblin'], ['slime','goblin'], ['lagarto']] },
+  3: { cena:'praia',    chance:.05,  grupos:[['caranguejo'], ['caramujo'], ['caranguejo','caramujo'], ['slime','slime']] },
+  4: { cena:'floresta', chance:.05,  grupos:[['javali'], ['goblin','goblin'], ['javali','goblin'], ['lagarto','lagarto']] },
+  5: { cena:'serra',    chance:.05,  grupos:[['esqueleto'], ['arqueiro'], ['esqueleto','arqueiro'], ['lagarto','lagarto']] },
 };
 const FIXAS = {
   caranguejo: { cena:'praia', inimigos:['caranguejorei'] }, javali: { cena:'floresta', inimigos:['javalirei'] },
@@ -183,4 +196,4 @@ function agirInimigo(b, a) {
   a.t += 100 / a.vel;
   return ev;
 }
-if (typeof module !== 'undefined') module.exports = { TIPOS, HEROIS, SKILLS, ECOS, INIMIGOS, ZONAS, FIXAS, TREINO, heroi, ganharXp, descansar, guardar, fugir, novaBatalha, vivos, acha, fila, fim, proximo, agir, agirInimigo, pode };
+if (typeof module !== 'undefined') module.exports = { GOLPES_INI, TIPOS, HEROIS, SKILLS, ECOS, INIMIGOS, ZONAS, FIXAS, TREINO, heroi, ganharXp, descansar, guardar, fugir, novaBatalha, vivos, acha, fila, fim, proximo, agir, agirInimigo, pode };

@@ -30,6 +30,8 @@ for(const o of ordens){let p=0,d=0,t=0,nv=0;for(let i=0;i<120;i++){const r=capit
 {for(const ruim of[null,5,{},{v:2,x:1,y:1,nivel:'x',ecos:{murilo:'celeste'},achados:'a',hp:{livia:-5}},{v:2,evo:{ravi:1},achados:['celeste','celeste'],ecos:{murilo:'celeste',livia:'celeste'}}]){const s=M.lerSalvo(ruim);A(M.livre(s.x,s.y));G.novaBatalha(G.FIXAS.javali,s,rnd)}
  const s=M.novoJogo();const fala=()=>{for(const p in M.PESSOAS)A(M.conversar(p,s).falas.every(f=>f[1]),p);A(M.objetivo(s))};fala();M.conversar('rainha',s).fim();fala();for(const k in G.FIXAS){s.feitos[k]=true;fala()}
  const c=M.lerSalvo(JSON.parse(JSON.stringify(s)));A(c.feitos.dragao&&c.ecos.murilo==='celeste')}
+for(const i in G.INIMIGOS)A(G.INIMIGOS[i].golpes||G.INIMIGOS[i].chefe||G.GOLPES_INI[i]?.length,'sem golpes: '+i);
+{const usados=new Set(Object.values(G.ZONAS).flatMap(z=>z.grupos.flat()).concat(Object.values(G.FIXAS).flatMap(f=>f.inimigos),G.TREINO.inimigos));for(const i in G.INIMIGOS)A(usados.has(i),'nunca aparece: '+i)}
 console.log('ok');
 // ---- encontros: quanto se anda, em média, entre uma luta e outra (folga de 220 px + sorteio a cada 16 px)
 for(const z of[2,3,4,5]){const c=G.ZONAS[z].chance;let t=0;for(let i=0;i<4000;i++){let d=220;while(rnd()>=c)d+=16;t+=d}const q=t/4000/16;console.log('zona',z,'chance',(c*100)+'% por passo, luta a cada',q.toFixed(0),'passos');A(q>25&&q<60,'encontros demais ou de menos');A(!G.ZONAS[z].grupos.flat().some(i=>/rei$|dragao|mordrake/.test(i)),'chefe não pode ser sorteado')}
