@@ -11,10 +11,9 @@ const celula = (x, y) => { const i = Math.floor(x / 8), j = Math.floor(y / 8); r
 const pontos = o => Object.entries(o).map(([id, [x, z]]) => ({ id, x:x * 16, y:z * 16 }));
 const GENTES = pontos(ILHA.pessoas), MONSTROS = pontos(ILHA.monstros);
 // O corpo é uma caixa nos pés: 10 de largura, 6 de altura.
-function livre(x, y) {
-  for (const [a, b] of [[-5,-5],[5,-5],[-5,1],[5,1]]) if (!celula(x + a, y + b)) return false;
-  return !GENTES.some(p => Math.abs(p.x - x) < 11 && Math.abs(p.y - y) < 8);
-}
+const chao = (x, y) => [[-5,-5],[5,-5],[-5,1],[5,1]].every(([a, b]) => celula(x + a, y + b));
+const quem = (x, y, eu) => GENTES.find(p => p !== eu && !p.cede && Math.abs(p.x - x) < 11 && Math.abs(p.y - y) < 8);
+const livre = (x, y) => chao(x, y) && !quem(x, y);
 // Casas com serviço: centro e tamanho iguais aos de art/ilha.py. A porta desce até caber o corpo, para dar para sair dela.
 const CIDADES = { pedralva:'Pedralva', concha:'Vila Concha', samambaia:'Vila Samambaia', cascalho:'Vila Cascalho' };
 const SERVICOS = { pousada:{ nome:'Pousada', entrar:'Entrar na pousada', placas:[0] }, ferreiro:{ nome:'Ferreiro', entrar:'Entrar no ferreiro', placas:[2,1] }, joias:{ nome:'Joalheria', entrar:'Ver acessórios', placas:[3] }, bar:{ nome:'Bar', entrar:'Entrar no bar', placas:[4] }, magia:{ nome:'Instrutor de magia', entrar:'Aprender magia', placas:[5] } };
@@ -28,9 +27,38 @@ const portaDe = vila => CASAS.find(c => c.vila === vila && c.casa === 'pousada')
 // Anda e desliza na parede. Devolve se saiu do lugar.
 function andar(p, dx, dy) {
   const x = p.x, y = p.y;
-  if (dx && livre(p.x + dx, p.y)) p.x += dx;
-  if (dy && livre(p.x, p.y + dy)) p.y += dy;
+  // quem já está encostado sai; quem empurra um morador por um instante passa por ele, para ninguém ficar preso
+  const pode = (a, b) => { if (!chao(a, b)) return false; const g = !quem(p.x, p.y) && quem(a, b); if (!g) return true; g.empurra = (g.empurra || 0) + Math.abs(dx) + Math.abs(dy); if (g.empurra > 30) g.cede = true; return false; };
+  if (dx && pode(p.x + dx, p.y)) p.x += dx;
+  if (dy && pode(p.x, p.y + dy)) p.y += dy;
   return p.x !== x || p.y !== y;
+}
+// Moradores vão e voltam num trajeto curto e reto, sempre o mesmo, com 5 s de pausa no meio. Param para olhar quem chega.
+// O trajeto fica em chão firme, longe de porta e do trajeto dos outros; o meio é o lugar da pessoa, ou bem perto dele.
+const PAUSA = 5, porta = (x, y) => Math.min(...CASAS.map(c => Math.hypot(c.x - x, c.y - y)));
+for (const [n, g] of GENTES.entries()) {
+  let m = { h:0, nota:-1, dx:1, dy:0, x:g.x, y:g.y };
+  const outros = GENTES.filter(o => o !== g).flatMap(o => o.h ? [-1,-.75,-.5,-.25,0,.25,.5,.75,1].map(k => [o.cx + o.dx * o.h * k, o.cy + o.dy * o.h * k]) : [[o.x, o.y]]);
+  const bom = (x, y) => chao(x, y) && porta(x, y) >= 18 && !outros.some(([a, b]) => Math.abs(a - x) < 14 && Math.abs(b - y) < 11);
+  for (const [dx, dy] of [[1,0],[0,1]]) for (let s = -24; s <= 24; s += 4) {
+    const x = g.x + dx * s, y = g.y + dy * s, max = g.id === 'menino' ? 40 : 28; let h = 0;
+    if (!bom(x, y)) continue;
+    while (h < max && bom(x + dx * (h + 2), y + dy * (h + 2)) && bom(x - dx * (h + 2), y - dy * (h + 2))) h += 2;
+    const nota = h - Math.abs(s) * .5; if (h >= 10 && nota > m.nota) m = { h, nota, dx, dy, x, y };
+  }
+  Object.assign(g, { x:m.x, y:m.y, cx:m.x, cy:m.y, h:m.h, dx:m.dx, dy:m.dy, t:0, vai:1, lado:0, passo:0, anda:false, espera:n * 1.7 % PAUSA });
+}
+function vagar(g, dt, p) {
+  const d = p ? Math.hypot(p.x - g.x, p.y - g.y) : 999, vira = (x, y) => { g.lado = Math.abs(x) > Math.abs(y) ? (x > 0 ? 1 : 3) : (y > 0 ? 0 : 2); };
+  g.anda = false;
+  if (d > 40) { g.cede = false; g.empurra = 0; }
+  if (d < 36) { vira(p.x - g.x, p.y - g.y); g.espera = Math.max(g.espera, .6); return; }
+  if ((g.espera -= dt) > 0 || !g.h) return;
+  const v = (g.id === 'menino' ? 40 : g.id === 'rainha' ? 20 : 26) * dt, antes = g.t;
+  g.t += g.vai * v;
+  if (antes * g.t < 0) { g.t = 0; g.espera = PAUSA; g.lado = 0; } else vira(g.dx * g.vai, g.dy * g.vai);
+  if (Math.abs(g.t) >= g.h) { g.t = g.h * g.vai; g.vai = -g.vai; }
+  g.x = g.cx + g.dx * g.t; g.y = g.cy + g.dy * g.t; g.passo += v; g.anda = !(g.espera > 0);
 }
 const perto = (p, r = 34) => [...GENTES, ...CASAS].map(g => ({ ...g, d:Math.hypot(g.x - p.x, g.y - p.y) })).filter(g => g.d < r).sort((a, b) => a.d - b.d)[0];
 const tocado = (p, sv) => MONSTROS.find(m => !sv.feitos[m.id] && Math.hypot(m.x - p.x, m.y - p.y) < 29);
@@ -111,7 +139,7 @@ function lerSalvo(d) {
   const emUso = new Set(); if (d.eq && typeof d.eq === 'object') for (const h in HEROIS) for (const e of espacosDe(h)) { const i = d.eq[h]?.[e]; if (s.bolsa.includes(i) && !emUso.has(i) && serve(h, e, i)) { s.eq[h][e] = i; emUso.add(i); } }
   if (Array.isArray(d.achados)) s.achados = [...new Set(d.achados)].filter(e => ECOS[e]);
   const usados = new Set(); for (const h in HEROIS) { const e = d.ecos?.[h]; if (s.achados.includes(e) && !usados.has(e)) { s.ecos[h] = e; usados.add(e); } }
-  if (Number.isFinite(d.x) && Number.isFinite(d.y) && livre(d.x, d.y)) { s.x = d.x; s.y = d.y; }
+  if (Number.isFinite(d.x) && Number.isFinite(d.y) && chao(d.x, d.y)) { s.x = d.x; s.y = d.y; }
   return s;
 }
-if (typeof module !== 'undefined') module.exports = { CIDADES, SERVICOS, CASAS, portaDe, VILAS, PESSOAS, GENTES, MONSTROS, novoJogo, celula, livre, andar, perto, tocado, faltam, objetivo, conversar, lerSalvo };
+if (typeof module !== 'undefined') module.exports = { CIDADES, SERVICOS, CASAS, portaDe, VILAS, PESSOAS, GENTES, MONSTROS, novoJogo, celula, chao, livre, andar, vagar, perto, tocado, faltam, objetivo, conversar, lerSalvo };

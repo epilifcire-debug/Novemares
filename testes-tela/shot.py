@@ -11,7 +11,7 @@ let p='480,592';const out=[];const feitos=[];for(const id of ['rainha','anc2','c
 ERR=[]
 async def main(w,h,ate=99,de=0,salvo=None):
     async with async_playwright() as p:
-        b=await p.chromium.launch();pg=await b.new_page(viewport=dict(width=w,height=h));pg.on("pageerror",lambda e:(print("ERRO",e),ERR.append(e)))
+        b=await p.chromium.launch();pg=await b.new_page(viewport=dict(width=w,height=h),reduced_motion='reduce');pg.on("pageerror",lambda e:(print("ERRO",e),ERR.append(e)))
         await pg.add_init_script("""{const V=3,st=setTimeout,n=performance.now.bind(performance),r=requestAnimationFrame.bind(window);window.setTimeout=(f,t,...a)=>st(f,(t||0)/V,...a);performance.now=()=>n()*V;window.requestAnimationFrame=f=>r(t=>f(t*V))}""") # tempo 3x
         if salvo:await pg.add_init_script("if(!localStorage['sete-sinos-2'])localStorage['sete-sinos-2']=JSON.stringify("+salvo+")")
         await pg.goto("http://127.0.0.1:8123/");await pg.wait_for_selector("#ini",timeout=40000);await pg.wait_for_timeout(300)

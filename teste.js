@@ -44,6 +44,12 @@ for(const[nome,o,min]of[['ficha mínima',{st:ficha(0)},.5],['ficha máxima',{st:
  for(const g of[...M.GENTES,...M.CASAS])A(P.some(([x,y])=>M.perto({x,y})?.id===g.id),'nunca é o escolhido: '+g.id);
  for(const z of[2,3,4,5])A(P.some(([x,y])=>M.celula(x,y)===z),'zona '+z+' inalcançável');console.log('mapa ok,',vis.size,'pontos')}
 // ---- salvo: estraga campos e confere que nada quebra; todos têm fala em todos os momentos
+// moradores passeando: ficam em chão firme, perto de casa, fora das portas, sem se atravessar; andam mesmo; e quem empurra passa
+{const G0=M.GENTES,longe={x:0,y:0},foi={};for(let i=0;i<20*600;i++)for(const g of G0){const a=[g.x,g.y];M.vagar(g,.05,longe,rnd);foi[g.id]=(foi[g.id]||0)+Math.hypot(g.x-a[0],g.y-a[1]);A(M.chao(g.x,g.y),g.id+' saiu do chão');A(Math.hypot(g.x-g.cx,g.y-g.cy)<=41,g.id+' foi longe');if(g.anda)A(!G0.some(o=>o!==g&&Math.abs(o.x-g.x)<11&&Math.abs(o.y-g.y)<8),g.id+' atravessou alguém')}
+ for(const g of G0){A(g.h>=10,'sem trajeto '+g.id);A(Math.hypot(g.cx-ILHA.pessoas[g.id][0]*16,g.cy-ILHA.pessoas[g.id][1]*16)<=24,'mudou de lugar '+g.id);Object.assign(g,{t:0,x:g.cx,y:g.cy,espera:0,vai:1});const P=[];let q=0;for(let i=0;i<6000;i++){M.vagar(g,.02,longe);if(g.t===0)q++;else if(q){P.push(q*.02);q=0}}A(P.length>3&&P.slice(1).every(s=>Math.abs(s-5)<.2),'pausa '+g.id+' '+P)}
+ for(const g of G0)A(foi[g.id]>1200,g.id+' quase não andou: '+Math.round(foi[g.id]));for(const c of M.CASAS)A(M.livre(c.x,c.y),'morador na porta '+c.id);
+ const g=G0.find(g=>g.id==='moca');g.t=0;g.x=g.cx;g.y=g.cy;let d=[1,-1].find(d=>[-14,0,14,20].every(k=>M.chao(g.x+k*d,g.y)));A(d,'sem espaço para o teste de empurrar');const p={x:g.x-14*d,y:g.y};let i=0;for(;i<200&&(p.x-g.x)*d<12;i++){M.vagar(g,.016,p,rnd);M.andar(p,1.3*d,0)}A(i>20&&i<120,'empurrar: '+i);A(g.lado===(d>0?3:1)||g.lado===(d>0?1:3),'não olhou');
+ for(const g of G0)Object.assign(g,{x:g.cx,y:g.cy,cede:false,empurra:0,t:0})}
 {for(const ruim of[null,5,{},{v:2,x:1,y:1,nivel:'x',ecos:{murilo:'celeste'},achados:'a',hp:{livia:-5}},{v:2,evo:{ravi:1},achados:['celeste','celeste'],ecos:{murilo:'celeste',livia:'celeste'}}]){const s=M.lerSalvo(ruim);A(M.livre(s.x,s.y));G.novaBatalha(G.FIXAS.javali,s,rnd)}
  const s=M.novoJogo();const fala=()=>{for(const p in M.PESSOAS)A(M.conversar(p,s).falas.every(f=>f[1]),p);A(M.objetivo(s))};fala();M.conversar('rainha',s).fim();fala();for(const k in G.FIXAS){s.feitos[k]=true;fala()}
  const c=M.lerSalvo(JSON.parse(JSON.stringify(s)));A(c.feitos.dragao&&c.ecos.murilo==='celeste')}

@@ -1,0 +1,45 @@
+<body style="margin:0"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+// Rainha Aurélia modelada por código, olhando para +x. quadro(k, ângulo, meia largura, meia altura, inclinação): k = -1 parada, 0..1 passo
+import * as T from 'three';
+const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),s=new T.Scene(),c=new T.OrthographicCamera(-1,1,1,-1,.01,50);
+const deg=new T.DataTexture(new Uint8Array([120,175,225,255]),4,1,T.RedFormat);deg.needsUpdate=true;
+const M=(q,d=0)=>new T.MeshToonMaterial({color:q,gradientMap:deg,side:T.DoubleSide,emissive:q,emissiveIntensity:d}),V=(x,y)=>new T.Vector2(x,y);
+const PELE=M('#ffd2ae',.15),CAB=M('#a83a22'),CAB2=M('#c9542c'),ROXO=M('#5b2f9e'),MARFIM=M('#fff3dc'),OURO=M('#ffc33d',.15),MANTO=M('#a3182f'),PELO=M('#ffffff',.2),PRETO=new T.MeshBasicMaterial({color:'#2a1430'}),RUBI=M('#ff3355',.4),VERDE=new T.MeshBasicMaterial({color:'#2fa37a'}),BR=new T.MeshBasicMaterial({color:'#fff'}),BOCA=new T.MeshBasicMaterial({color:'#c94a55'}),ROSA=new T.MeshBasicMaterial({color:'#ffab95'});
+const G=()=>new T.Group(),E=(p,m,x,y,z,a,b=a,d=a)=>{const q=new T.Mesh(new T.SphereGeometry(1,28,20),m);q.position.set(x,y,z);q.scale.set(a,b,d);p.add(q);return q};
+const torno=(p,m,L,a=0,b=Math.PI*2)=>{const q=new T.Mesh(new T.LatheGeometry(L.map(l=>V(...l)),40,a,b),m);p.add(q);return q};
+const corpo=G();s.add(corpo);
+// vestido: saia roxa aberta na frente sobre marfim, barra dourada
+const saia=G();corpo.add(saia);
+torno(saia,MARFIM,[[.215,.03],[.19,.12],[.14,.28],[.085,.40]]);
+const f=.52;torno(saia,ROXO,[[.245,.035],[.215,.13],[.155,.29],[.09,.415]],Math.PI/2+f,Math.PI*2-2*f);
+torno(saia,OURO,[[.25,.03],[.247,.065]],Math.PI/2+f,Math.PI*2-2*f);torno(saia,OURO,[[.222,.028],[.216,.05]]);
+for(const z of[1,-1]){const q=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[.245,.04],[.217,.13],[.157,.29],[.092,.41]].map(([a,y])=>new T.Vector3(a*Math.cos(f)+.004,y,z*a*Math.sin(f)))),20,.011,8),OURO);saia.add(q)}
+const pes=[1,-1].map(z=>E(corpo,OURO,.12,.025,z*.055,.06,.03,.035));
+// tronco
+torno(corpo,ROXO,[[.09,.40],[.08,.45],[.105,.53],[.10,.58],[.05,.615]]);torno(corpo,OURO,[[.094,.402],[.094,.43]]);E(corpo,RUBI,.103,.575,0,.02,.024,.02);E(corpo,PELE,.02,.605,0,.055,.04,.055);
+// manto com gola de arminho
+const manto=G();manto.position.y=.58;corpo.add(manto);torno(manto,MANTO,[[.29,-.545],[.25,-.36],[.19,-.15],[.13,.0]],Math.PI*1.5-1.12,2.24);torno(manto,PELO,[[.297,-.56],[.288,-.49]],Math.PI*1.5-1.12,2.24);
+for(let i=0;i<9;i++){const a=Math.PI*.5+.35+i*(Math.PI*2-.7-1)/8+.15;E(corpo,PELO,Math.sin(a)*.115,.592,Math.cos(a)*.13,.042,.036,.042)}
+// braços
+const bracos=[1,-1].map(z=>{const g=G();g.position.set(0,.555,z*.115);corpo.add(g);E(g,ROXO,0,-.01,z*.012,.05,.048,.045);const q=new T.Mesh(new T.CylinderGeometry(.03,.05,.16,16),MARFIM);q.position.set(.012,-.095,z*.03);q.rotation.x=-z*.22;g.add(q);E(g,OURO,.012,-.165,z*.047,.052,.014,.052);E(g,PELE,.02,-.195,z*.05,.031);return g});
+// cabeça
+const cab=G();cab.position.y=.80;corpo.add(cab);E(cab,PELE,.015,0,0,.158,.165,.165);
+E(cab,CAB,-.045,.035,0,.172,.178,.188);
+for(const[x,y,z,a,b,d]of[[.105,.12,.05,.075,.055,.085],[.105,.12,-.05,.075,.055,.085],[.07,.05,.145,.055,.105,.04],[.07,.05,-.145,.055,.105,.04]])E(cab,CAB2,x,y,z,a,b,d);
+const cabelo=G();cab.add(cabelo);for(const[x,y,z,a,b]of[[-.09,-.13,0,.13,.2],[-.06,-.14,.11,.07,.19],[-.06,-.14,-.11,.07,.19],[-.10,-.27,.05,.07,.12],[-.10,-.27,-.05,.07,.12],[.02,-.15,.15,.034,.13],[.02,-.15,-.15,.034,.13]])E(cabelo,b>.15&&!z?CAB:CAB2,x,y,z,a,b,a);
+for(const z of[1,-1]){E(cab,BR,.155,-.03,z*.066,.02,.04,.03);E(cab,VERDE,.165,-.032,z*.063,.016,.034,.021);E(cab,PRETO,.171,-.028,z*.063,.014,.022,.014);E(cab,CAB,.154,.026,z*.068,.02,.007,.034);E(cab,BR,.184,-.017,z*.063+.007,.006,.010,.007);E(cab,ROSA,.138,-.082,z*.098,.02,.014,.022);E(cab,OURO,.02,-.085,z*.168,.016,.024,.016)}
+E(cab,BOCA,.160,-.092,0,.012,.008,.022);
+// coroa
+const co=G();co.position.set(-.02,.165,0);co.scale.set(1,.8,1);co.rotation.z=-.06;cab.add(co);torno(co,OURO,[[.118,-.02],[.122,.0],[.132,.035]]);
+for(let i=0;i<8;i++){const a=i*Math.PI/4,g=new T.Mesh(new T.ConeGeometry(.034,i%2?.07:.105,4),OURO);g.position.set(Math.cos(a)*.13,.035+(i%2?.028:.045),Math.sin(a)*.13);co.add(g);if(!(i%2)){E(co,i?OURO:RUBI,Math.cos(a)*.13,.142,Math.sin(a)*.13,.017);E(co,i==0?RUBI:VERDE,Math.cos(a)*.134,.012,Math.sin(a)*.134,.018,.02,.018)}}
+s.add(new T.AmbientLight('#fff',1.5));const luz=new T.DirectionalLight('#fff6e0',2.1);s.add(luz);
+window.alto=()=>new T.Box3().setFromObject(corpo).max.y;
+window.quadro=(k,ang,mx,my,cima)=>{const a=ang*Math.PI/180,e=cima*Math.PI/180,w=k<0?0:Math.sin(k*2*Math.PI),p=k<0?0:Math.abs(Math.cos(k*2*Math.PI));
+ corpo.position.y=p*.014;corpo.rotation.x=w*.025;saia.rotation.x=-w*.045;saia.rotation.z=k<0?0:.03;manto.rotation.z=k<0?0:-.10-.05*p;cabelo.rotation.z=k<0?0:-.05*p;
+ pes.forEach((q,i)=>{const z=i?-1:1;q.position.x=.12+(k<0?0:z*w*.115);q.position.y=.025+(k<0?0:Math.max(0,z*Math.cos(k*2*Math.PI))*.03)-p*.014});
+ bracos.forEach((q,i)=>{const z=i?-1:1;q.rotation.z=k<0?.12:-z*w*.55});
+ r.setSize(mx*1400,my*1400);c.left=-mx;c.right=mx;c.top=my;c.bottom=-my;c.updateProjectionMatrix();const h=my-.085;
+ const alvo=new T.Vector3(0,h/Math.cos(e),0);c.position.set(Math.sin(a)*5*Math.cos(e),alvo.y+5*Math.sin(e),Math.cos(a)*5*Math.cos(e));c.lookAt(alvo);
+ luz.position.set(Math.sin(a-.7)*3,4,Math.cos(a-.7)*3);r.render(s,c);return r.domElement.toDataURL().split(',')[1]};window.pronto=1;
+</script>

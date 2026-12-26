@@ -22,6 +22,8 @@ escudo.add(chapa(1,0x7a4a22,-.012,.012),chapa(1,0xc98a45,0,.008),chapa(.84,0xaab
 escudo.add(peca(new T.BoxGeometry(.034,.35,.006),0xd9a055,0,-.005,.014),peca(new T.BoxGeometry(.23,.034,.006),0xd9a055,0,.03,.014),peca(new T.SphereGeometry(.026,10,8),0xf0c36a,0,.03,.014));
 {const d=V(.26,-.81,-.51).normalize(),z=V(0,.53,-.85).normalize(),y=d.clone().negate(),x=V().crossVectors(y,z);escudo.quaternion.setFromRotationMatrix(base(x,y,z));escudo.position.set(.0,.42,-.21).addScaledVector(z,.045);s.add(escudo);B('L_Forearm').attach(escudo)}
 window.espada=espada;window.escudo=escudo;
+const costas=escudo.clone();costas.quaternion.setFromRotationMatrix(base(V(0,0,1),V(0,1,0),V(-1,0,0)));costas.scale.setScalar(.92);costas.position.set(-.142,.485,0);costas.visible=false;s.add(costas);B('Spine02').attach(costas);
+window.mapa=e=>{costas.visible=true;window.cima=e;window.semArma=true;window.erguido=24};
 // gira um osso em volta de um eixo do mundo (graus)
 window.gira=(n,x,y,z,g)=>{const b=B(n);b.updateWorldMatrix(true,true);const p=b.parent.getWorldQuaternion(new T.Quaternion()),r=new T.Quaternion().setFromAxisAngle(V(x,y,z).normalize(),g*Math.PI/180);b.quaternion.premultiply(p.clone().invert().multiply(r).multiply(p))};
 
@@ -37,11 +39,15 @@ const P={guarda:G,
  apanha:{...G,Waist:[0,-10,12],Spine01:[0,-6,12],Spine02:[0,0,10],Head:[6,0,10],R_Upperarm:[-46,0,-26],R_Forearm:[0,0,40],R_Hand:[0,0,10],L_Upperarm:[34,0,46],L_Forearm:[0,-10,40],L_Thigh:[0,0,44],L_Calf:[0,0,-26],L_Foot:[0,0,14],R_Thigh:[-4,0,6],R_Calf:[0,0,-34],R_Foot:[0,0,20]},
  magia:{...G,Waist:[0,-16,4],Spine02:[0,0,4],Head:[0,8,6],R_Upperarm:[-10,0,158],R_Forearm:[0,0,12],R_Hand:[0,0,-78],L_Upperarm:[8,0,6],L_Forearm:[0,-20,26],L_Thigh:[0,0,12],L_Calf:[0,0,-6],R_Thigh:[-4,0,-10],R_Calf:[0,0,-4],R_Foot:[0,0,14]}};
 const ORDEM=['Waist','Spine01','Spine02','Head','R_Upperarm','R_Forearm','R_Hand','L_Upperarm','L_Forearm','L_Thigh','L_Calf','L_Foot','R_Thigh','R_Calf','R_Foot'],SOLA=['L_Foot','R_Foot','L_ToeBase','R_ToeBase'],alt=n=>B(n).getWorldPosition(V()).y-(n.endsWith('Foot')?.041:.018),NEUTRO=ossos.map(b=>[b,b.position.clone(),b.quaternion.clone(),b.scale.clone()]);
+const passo=k=>{const w=k*6.2832,S=Math.sin(w),C=Math.cos(w),sobe=x=>Math.max(0,x);return{Waist:[0,-7*S,-3],Spine01:[0,0,-2],Head:[0,5*S,9],
+ L_Thigh:[0,0,6+34*S],L_Calf:[0,0,-8-52*sobe(C)],L_Foot:[0,0,2+18*sobe(S)*sobe(C)-14*sobe(-S)],R_Thigh:[0,0,6-34*S],R_Calf:[0,0,-8-52*sobe(-C)],R_Foot:[0,0,2+18*sobe(-S)*sobe(-C)-14*sobe(S)],
+ L_Upperarm:[-26,0,-32*S],L_Forearm:[0,0,22-14*S],R_Upperarm:[26,0,32*S],R_Forearm:[0,0,22+14*S]}};
+window.anda=(k,ang,meia,cy)=>{P.passo=k<0?{L_Upperarm:[-24,0,0],R_Upperarm:[24,0,0],L_Forearm:[0,0,14],R_Forearm:[0,0,14]}:passo(k);return pose('passo','passo',0,ang,meia,cy)};
 window.pose=(a,b,t,ang,meia,cy)=>{window.antes=()=>{NEUTRO.forEach(([b,p,q,e])=>{b.position.copy(p);b.quaternion.copy(q);b.scale.copy(e)});o.position.set(0,0,0);o.updateMatrixWorld(true);
  for(const n of ORDEM){const A=P[a][n]||[0,0,0],Z=P[b][n]||[0,0,0],k=A.map((v,i)=>v+(Z[i]-v)*t);for(const[i,e]of[[2,[0,0,1]],[0,[1,0,0]],[1,[0,1,0]]])k[i]&&gira(n,...e,k[i])}
  o.updateMatrixWorld(true);o.position.y=-Math.min(...SOLA.map(alt));};const r=foto(-1,0,ang,meia,cy);window.antes=null;return r};
 window.info={anim:g.animations.map(a=>[a.name,+a.duration.toFixed(2),a.tracks.length]),ossos:ossos.map(b=>[b.name,...p(b.name)])};
 // foto do movimento n no tempo t (0..1), camera girada em graus; meia = metade da altura vista
-window.foto=(n,t,ang,meia=.75,cy=.5)=>{espada.visible=escudo.visible=n<0;o.position.set(0,0,0);mx.stopAllAction();if(n>=0){const a=mx.clipAction(g.animations[n]);a.reset().play();mx.setTime(g.animations[n].duration*Math.min(t,.9999))}else mx.setTime(0);o.updateMatrixWorld(true);{const h=B('Hip').getWorldPosition(V());o.position.x-=h.x-.02;o.position.z-=h.z}window.antes&&window.antes(t);
-Object.assign(c,{left:-meia,right:meia,top:meia,bottom:-meia});c.updateProjectionMatrix();const A=ang*Math.PI/180;c.position.set(Math.sin(A)*10,cy,Math.cos(A)*10);c.lookAt(0,cy,0);r.render(s,c);return r.domElement.toDataURL('image/png').slice(22)}});
+window.foto=(n,t,ang,meia=.75,cy=.5)=>{espada.visible=escudo.visible=n<0&&!window.semArma;o.position.set(0,0,0);mx.stopAllAction();if(n>=0){const a=mx.clipAction(g.animations[n]);a.reset().play();mx.setTime(g.animations[n].duration*Math.min(t,.9999))}else mx.setTime(0);o.updateMatrixWorld(true);{const h=B('Hip').getWorldPosition(V());o.position.x-=h.x-.02;o.position.z-=h.z}window.erguido&&n>=0&&(gira('Spine01',0,0,1,9),gira('Head',0,0,1,window.erguido));window.antes&&window.antes(t);
+Object.assign(c,{left:-meia,right:meia,top:meia,bottom:-meia});c.updateProjectionMatrix();const A=ang*Math.PI/180;const E=(window.cima||0)*Math.PI/180;c.position.set(Math.sin(A)*Math.cos(E)*10,cy+Math.sin(E)*10,Math.cos(A)*Math.cos(E)*10);c.lookAt(0,cy,0);r.render(s,c);return r.domElement.toDataURL('image/png').slice(22)}});
 </script>

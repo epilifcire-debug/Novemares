@@ -18,3 +18,8 @@ Status: em teste, só o Murilo
 **Próximos passos:** fazer a Lívia e o Ravi do mesmo jeito, a partir da folha de batalha de cada um.
 
 **Lívia e Ravi:** faltam as quatro vistas com as mãos vazias (comando do Gemini já enviado ao Eric).
+
+## Mapa (v0.17.0)
+- Murilo do mapa sai do modelo animado (`arte-gemini/3d/mapa.py`): pernas alternando nas quatro direções, andando e correndo.
+- Rainha Aurélia: modelada por código em `arte-gemini/3d/rainha.html`, quadros por `rainha.py`.
+- Moradores: `art/gente.py` monta `site/art/gente.png` (8 passos x 4 direções). Cada um vai e volta num trajeto reto de cerca de 56 px, com 5 s de pausa no meio (`vagar` em `site/mapa.js`). Com movimento reduzido no aparelho, ficam parados.

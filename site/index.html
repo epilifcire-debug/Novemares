@@ -110,12 +110,12 @@ a{color:inherit}
 <div id="noite" class="px" hidden><span aria-hidden="true">☾</span>Zzz...</div>
 <section id="painel"><p class="dica">Abrindo os portões…</p></section>
 </main>
-<script src="engine.js?v=0.16.0"></script>
-<script src="ilha.js?v=0.16.0"></script>
-<script src="mapa.js?v=0.16.0"></script>
+<script src="engine.js?v=0.17.0"></script>
+<script src="ilha.js?v=0.17.0"></script>
+<script src="mapa.js?v=0.17.0"></script>
 <script>
 {
-const VERSAO='v0.16.0', $=s=>document.querySelector(s), painel=$('#painel'), cx=$('#tela').getContext('2d');
+const VERSAO='v0.17.0', $=s=>document.querySelector(s), painel=$('#painel'), cx=$('#tela').getContext('2d');
 const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PE=`<p class="pe"><a href="https://www.efcsys.com">by: efcsys</a><br>${VERSAO}</p>`;
@@ -126,7 +126,7 @@ const ROSTO={livia:[86,60,48],ravi:[90,58,48],murilo:[82,57,50],slime:[14,16,44]
 for(const k of['livia','ravi','murilo'])ROSTO[k+'2']=ROSTO[k];
 const img={}, branco={};
 let andou=0;
-const pega=(k,vez=0)=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{img[k]=i;andou++;progresso();ok()};i.onerror=()=>vez<3?setTimeout(()=>pega(k,vez+1).then(ok,no),500*2**vez):no(Error(k));i.src=`art/${k}.${k.startsWith('r-')?'webp':'png'}?v=0.16.0${vez?'&r='+vez:''}`});
+const pega=(k,vez=0)=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{img[k]=i;andou++;progresso();ok()};i.onerror=()=>vez<3?setTimeout(()=>pega(k,vez+1).then(ok,no),500*2**vez):no(Error(k));i.src=`art/${k}.${k.startsWith('r-')?'webp':'png'}?v=0.17.0${vez?'&r='+vez:''}`});
 const progresso=()=>{const p=$('#painel progress');if(p)p.value=andou};
 // só desiste se ficar 30 s sem chegar nada
 const carrega=Promise.race([new Promise((_,no)=>{let a=-1;const t=setInterval(()=>{if(andou===Object.keys(ART).length)clearInterval(t);else if(andou===a){clearInterval(t);no(Error('parou'))}a=andou},30000)}),Promise.all(Object.keys(ART).map(k=>pega(k)))]).then(()=>{for(const k in ART)if(ART[k]){const i=img[k],c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);branco[k]=c}});
@@ -138,7 +138,7 @@ Object.assign(IC,{espada:IC.lamina,terra:['...##...','..####..','..####..','.###
 const ico={}, icoURL={};
 for(const k in IC){const c=document.createElement('canvas');c.width=c.height=10;const g=c.getContext('2d'),cor=IC[k][8];for(const p of[0,1])for(let y=0;y<8;y++)for(let x=0;x<8;x++)if(IC[k][y][x]==='#'){g.fillStyle=p?cor:'#1a1028';p?g.fillRect(x+1,y+1,1,1):g.fillRect(x,y,3,3)}ico[k]=c;icoURL[k]=c.toDataURL()}
 const icoTag=k=>`<img src="${icoURL[k]}" alt="${k==='moeda'?'moedas':TIPOS[k]||TIPO_ITEM[k]||''}">`;
-function rosto(k){const c=document.createElement('canvas'),n=typeof k==='number',[x,y,s]=n?[k*32+6,4,19]:ROSTO[k];c.width=c.height=s;c.getContext('2d').drawImage(img[n?'gente':k],x,y,s,s,0,0,s,s);return c}
+function rosto(k){const c=document.createElement('canvas'),n=typeof k==='number',[x,y,s]=n?[(k>>3)*512+140,(k&7)*288+(k===3?16:4),40]:ROSTO[k];c.width=c.height=s;c.getContext('2d').drawImage(img[n?'gente':k],x,y,s,s,0,0,s,s);return c}
 
 /* ---------- cena ---------- */
 const POS={h:[[72,168],[46,193],[92,217]],1:[[228,218]],2:[[188,172],[244,221]]};
@@ -280,10 +280,11 @@ function desMapa(s,dt){const t=!livreAndar&&vaga;let X,Y;if(t){X=MW/2-160+Math.s
  X=Math.round(Math.max(0,Math.min(MW-320,X)));Y=Math.round(Math.max(0,Math.min(MH-240,Y)));cx.setTransform(3,0,0,3,0,0);cx.imageSmoothingEnabled=false;cx.globalAlpha=1;cx.drawImage(img.ilha,X,Y,320,240,0,0,320,240);
  if(!calmo){cx.fillStyle='#fff';for(let i=0;i<70;i++){const a=(i*197+31)%MW,b=(i*331+57)%MH;if(a<X||a>X+320||b<Y||b>Y+240||celula(a,b)||!celulaMar(a,b))continue;const f=Math.sin(s*1.5+i*1.9);if(f>.2){cx.globalAlpha=(f-.2)*.7;cx.fillRect(a-X-3,b-Y,7,1);cx.fillRect(a-X-1,b-Y-1,3,1)}}cx.globalAlpha=1}
  if(livreAndar&&modo==='mapa')passeio(dt);
+ if(!calmo)for(const g of GENTES)vagar(g,Math.min(dt,.05),t?null:sv);
  for(const c of CASAS)SERVICOS[c.casa].placas.forEach((q,i,l)=>cx.drawImage(img.placas,q*36,0,36,40,c.px-X-9+(i-(l.length-1)/2)*20,c.py-Y-18,18,20));
- const L=[];for(const g of GENTES)L.push([g.y,()=>{sombra(g.x-X,g.y-Y,8);const i=PESSOAS[g.id].i;noMapa(img.gente,i*32,0,32,32,g.x,g.y+(calmo?0:Math.sin(s*2.4+i)>.75?-1:0),X,Y,4);if(pertoDe?.id===g.id){cx.fillStyle='#1a1028';cx.fillRect(g.x-X-8,g.y-Y-42,17,11);cx.fillRect(g.x-X-2,g.y-Y-31,5,3);cx.fillStyle='#fff6e3';cx.fillRect(g.x-X-7,g.y-Y-41,15,9);cx.fillStyle='#8a2c3e';for(const k of[-4,0,4])cx.fillRect(g.x-X+k-1,g.y-Y-37,2,2)}}]);
+ const L=[];for(const g of GENTES)L.push([g.y,()=>{sombra(g.x-X,g.y-Y,8);const i=PESSOAS[g.id].i;noMapa(img.gente,(i>>3)*256+(g.anda?Math.floor(g.passo/4)%8:2)*32,((i&7)*4+g.lado)*36,32,36,g.x,g.y+(calmo||g.anda?0:Math.sin(s*2.4+i)>.75?-1:0),X,Y,3,2);if(pertoDe?.id===g.id){cx.fillStyle='#1a1028';cx.fillRect(g.x-X-8,g.y-Y-42,17,11);cx.fillRect(g.x-X-2,g.y-Y-31,5,3);cx.fillStyle='#fff6e3';cx.fillRect(g.x-X-7,g.y-Y-41,15,9);cx.fillStyle='#8a2c3e';for(const k of[-4,0,4])cx.fillRect(g.x-X+k-1,g.y-Y-37,2,2)}}]);
  for(const m of MONSTROS)if(!sv.feitos[m.id])L.push([m.y,()=>{const c=monMini[m.id];sombra(m.x-X,m.y-Y,c.width*.18);noMapa(c,0,0,c.width/2,c.height/2,m.x,m.y+(calmo?0:Math.round(Math.sin(s*3+m.x)*1.2)),X,Y,2,2)}]);
- if(!t)L.push([sv.y,()=>{sombra(sv.x-X,sv.y-Y,8);const q=passo2>0?Math.floor(caminho/(rapido?11:8))%4:3,f=[1,0,2,0][q];noMapa(img[(rapido&&passo2>0?'corre':'anda')+(sv.evo.murilo?'2':'')],f*36,lado*34,36,34,sv.x,sv.y-(q%2||calmo?0:rapido?2:1),X,Y,2,2)}]);
+ if(!t)L.push([sv.y,()=>{sombra(sv.x-X,sv.y-Y,8);const anda=passo2>0,r=anda&&rapido,f=anda?Math.floor(caminho/(r?6.5:4.6))%8+(r?0:1):0;noMapa(img[(r?'corre':'anda')+(sv.evo.murilo?'2':'')],f*48,lado*48,48,48,sv.x,sv.y,X,Y,3,2)}]);
  poeira=poeira.filter(p=>(p.t+=dt)<.4);for(const p of poeira){const r=1+p.t*9;cx.globalAlpha=.55*(1-p.t/.4);cx.fillStyle='#f3e6c8';cx.fillRect(Math.round(p.x-X-r/2),Math.round(p.y-Y-p.t*10-r/2),Math.ceil(r),Math.ceil(r))}cx.globalAlpha=1;
  L.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());
  if(!t){const w=61,h=51,x=320-w-5,y=240-h-5;cx.fillStyle='#1a1028';cx.fillRect(x-2,y-2,w+4,h+4);cx.imageSmoothingEnabled=true;cx.drawImage(img.ilha,x,y,w,h);cx.imageSmoothingEnabled=false;const pt=(a,b,c,r)=>{cx.fillStyle='#1a1028';cx.fillRect(x+a/MW*w-r-1,y+b/MH*h-r-1,2*r+2,2*r+2);cx.fillStyle=c;cx.fillRect(x+a/MW*w-r,y+b/MH*h-r,2*r,2*r)};if(sv.falou.rainha)for(const m of MONSTROS)if(!sv.feitos[m.id]&&(m.id!=='dragao'||!faltam(sv).length))pt(m.x,m.y,'#ff5a4c',1.5);if(!sv.falou.rainha){const r=GENTES.find(g=>g.id==='rainha');pt(r.x,r.y,'#ffc766',1.5)}if(Math.sin(s*6)>-.5)pt(sv.x,sv.y,'#fff',1.5)}}
@@ -318,7 +319,7 @@ function convite(){musica('');vaga=1;painel.innerHTML=`<div class="titulo"><h1>S
 function filme(){const f=$('#filme'),v=document.createElement('video'),b=f.querySelector('button');let fim=false;
  const sai=()=>{if(fim)return;fim=true;v.pause();v.removeAttribute('src');v.load();v.remove();f.hidden=true;document.removeEventListener('visibilitychange',olha);removeEventListener('keydown',tecla);try{localStorage[VIU]='1'}catch{}titulo();$('#ini').focus({preventScroll:true})};
  const olha=()=>{if(document.hidden)v.pause();else v.play().catch(sai)},tecla=e=>{if(e.key==='Escape')sai()};
- musica('');v.playsInline=true;v.muted=!som;v.src='abertura.mp4?v=0.16.0';v.onended=v.onerror=sai;b.onclick=sai;f.prepend(v);f.hidden=false;b.focus();document.addEventListener('visibilitychange',olha);addEventListener('keydown',tecla);v.play().catch(sai)}
+ musica('');v.playsInline=true;v.muted=!som;v.src='abertura.mp4?v=0.17.0';v.onended=v.onerror=sai;b.onclick=sai;f.prepend(v);f.hidden=false;b.focus();document.addEventListener('visibilitychange',olha);addEventListener('keydown',tecla);v.play().catch(sai)}
 let instala=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instala=e;const b=$('#instala');if(b)b.hidden=false});addEventListener('appinstalled',()=>{instala=null;const b=$('#instala');if(b)b.hidden=true});
 const iphone=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone&&!window.claude;
 function titulo(){menuCheio(false);modo='mapa';vaga=1;livreAndar=false;aviso();$('#fila').hidden=true;musica('reino');const m=sv.comecou;
