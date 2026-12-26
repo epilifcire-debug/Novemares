@@ -1,0 +1,47 @@
+<body style="margin:0"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';import{MeshoptDecoder}from'three/addons/libs/meshopt_decoder.module.js';
+const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(1280,1280);document.body.append(r.domElement);
+const s=new T.Scene(),c=new T.OrthographicCamera(-1,1,1,-1,.01,50),l=new GLTFLoader();l.setMeshoptDecoder(MeshoptDecoder);
+window.pronto=l.loadAsync(new URLSearchParams(location.search).get('m')).then(g=>{const o=g.scene;s.add(o);const ossos=[];
+o.traverse(m=>{if(m.isMesh){m.frustumCulled=false;m.material=new T.MeshBasicMaterial({map:m.material.map,side:T.DoubleSide})}if(m.isBone)ossos.push(m)});
+const mx=new T.AnimationMixer(o);window.o=o;window.ossos=ossos;window.T=T;
+o.updateMatrixWorld(true);const p=n=>ossos.find(b=>b.name==n).getWorldPosition(new T.Vector3()).toArray().map(v=>+v.toFixed(3));
+
+// ---- espada e escudo, presos aos ossos na pose de repouso (ele olha para +x; mao direita em +z)
+const B=n=>ossos.find(b=>b.name==n),V=(...a)=>new T.Vector3(...a),cor=c=>new T.MeshBasicMaterial({color:c,side:T.DoubleSide});
+const peca=(g,c,x=0,y=0,z=0)=>{const m=new T.Mesh(g,cor(c));m.position.set(x,y,z);return m};
+const lamina=(w,l,y0,e,c1,c2)=>{const q=new T.Group();for(const[a,c]of[[1,c1],[-1,c2]]){const h=new T.BufferGeometry();const P=[0,y0,e, a*w,y0,0, a*w,y0+l*.86,0, 0,y0+l,0, 0,y0,-e];h.setAttribute('position',new T.Float32BufferAttribute(P,3));h.setIndex([0,1,2,0,2,3,4,1,2,4,2,3]);q.add(new T.Mesh(h,cor(c)))}return q};
+const espada=new T.Group();espada.add(lamina(.028,.5,.035,.011,0xf4f7fc,0xa9b2c4),peca(new T.BoxGeometry(.15,.026,.034),0xc98f3c,0,.026),peca(new T.BoxGeometry(.03,.034,.04),0xf0c36a,0,.026),peca(new T.CylinderGeometry(.012,.012,.085,8),0x5a3420,0,-.025),peca(new T.SphereGeometry(.02,10,8),0xd9a24a,0,-.075));
+const base=(x,y,z)=>new T.Matrix4().makeBasis(x,y,z);
+{const y=V(1,.12,0).normalize(),x=V(0,1,0).addScaledVector(y,-y.y).normalize(),z=V().crossVectors(x,y);espada.quaternion.setFromRotationMatrix(base(x,y,z));espada.position.set(.02,.343,.262);s.add(espada);B('R_Hand').attach(espada)}
+const contorno=k=>{const f=new T.Shape();f.moveTo(0,.2*k);f.lineTo(.135*k,.165*k);f.lineTo(.135*k,.02*k);f.quadraticCurveTo(.125*k,-.12*k,0,-.215*k);f.quadraticCurveTo(-.125*k,-.12*k,-.135*k,.02*k);f.lineTo(-.135*k,.165*k);return f};
+const escudo=new T.Group();const chapa=(k,c,z,e)=>{const m=new T.Mesh(new T.ExtrudeGeometry(contorno(k),{depth:e,bevelEnabled:false}),cor(c));m.position.z=z;return m};
+escudo.add(chapa(1,0x7a4a22,-.012,.012),chapa(1,0xc98a45,0,.008),chapa(.84,0xaab0bd,.008,.003));
+{const m=chapa(.84,0xd3d8e2,.0085,.003);m.geometry=new T.ShapeGeometry(contorno(.84));const p=m.geometry.attributes.position;for(let i=0;i<p.count;i++)if(p.getX(i)>0)p.setX(i,0);m.position.z=.0125;escudo.add(m)}
+escudo.add(peca(new T.BoxGeometry(.034,.35,.006),0xd9a055,0,-.005,.014),peca(new T.BoxGeometry(.23,.034,.006),0xd9a055,0,.03,.014),peca(new T.SphereGeometry(.026,10,8),0xf0c36a,0,.03,.014));
+{const d=V(.26,-.81,-.51).normalize(),z=V(0,.53,-.85).normalize(),y=d.clone().negate(),x=V().crossVectors(y,z);escudo.quaternion.setFromRotationMatrix(base(x,y,z));escudo.position.set(.0,.42,-.21).addScaledVector(z,.045);s.add(escudo);B('L_Forearm').attach(escudo)}
+window.espada=espada;window.escudo=escudo;
+// gira um osso em volta de um eixo do mundo (graus)
+window.gira=(n,x,y,z,g)=>{const b=B(n);b.updateWorldMatrix(true,true);const p=b.parent.getWorldQuaternion(new T.Quaternion()),r=new T.Quaternion().setFromAxisAngle(V(x,y,z).normalize(),g*Math.PI/180);b.quaternion.premultiply(p.clone().invert().multiply(r).multiply(p))};
+
+// ---- poses feitas a mao: osso -> [x,y,z] em graus, no eixo do mundo (z+ = bracos para a frente / corpo para tras; y- = vira para a camera)
+const G={Waist:[0,-6,0],Spine01:[0,0,-5],Spine02:[0,0,-4],Head:[0,-4,7],R_Upperarm:[14,0,8],R_Forearm:[0,0,42],R_Hand:[0,0,-12],L_Upperarm:[-14,0,30],L_Forearm:[0,-100,52],L_Thigh:[0,0,20],L_Calf:[0,0,-16],L_Foot:[0,0,-4],R_Thigh:[-4,0,-14],R_Calf:[0,0,-12],R_Foot:[0,0,26]};
+const P={guarda:G,
+ respira:{...G,Spine01:[0,0,-7],Spine02:[0,0,-6],Head:[0,-4,10],R_Upperarm:[14,0,11],R_Forearm:[0,0,46],L_Upperarm:[-14,0,33],L_Thigh:[0,0,23],L_Calf:[0,0,-21],R_Thigh:[-4,0,-13],R_Calf:[0,0,-16],R_Foot:[0,0,29]},
+ arma:{...G,Waist:[0,-20,4],Spine01:[0,-10,5],Spine02:[0,-6,4],Head:[0,18,-8],R_Upperarm:[-14,0,140],R_Forearm:[0,0,42],R_Hand:[0,0,-10],L_Upperarm:[-10,0,48],L_Forearm:[0,-70,40],L_Thigh:[0,0,30],L_Calf:[0,0,-30],R_Thigh:[-4,0,-6],R_Calf:[0,0,-30],R_Foot:[0,0,36]},
+ desce:{...G,Waist:[0,10,-8],Spine01:[0,8,-8],Spine02:[0,6,-6],Head:[0,-22,18],R_Upperarm:[6,0,96],R_Forearm:[0,0,8],R_Hand:[0,0,-58],L_Upperarm:[-22,0,0],L_Forearm:[0,-30,40],L_Thigh:[0,0,52],L_Calf:[0,0,-46],L_Foot:[0,0,-6],R_Thigh:[-4,0,-40],R_Calf:[0,0,-8],R_Foot:[0,0,44]},
+ corta:{...G,Waist:[0,18,-10],Spine01:[0,10,-10],Spine02:[0,8,-8],Head:[0,-32,24],R_Upperarm:[10,0,62],R_Forearm:[0,0,4],R_Hand:[0,0,-80],L_Upperarm:[-26,0,-16],L_Forearm:[0,-20,30],L_Thigh:[0,0,60],L_Calf:[0,0,-56],L_Foot:[0,0,-4],R_Thigh:[-4,0,-46],R_Calf:[0,0,-6],R_Foot:[0,0,48]},
+ volta:{...G,Waist:[0,14,-8],Spine01:[0,8,-8],Spine02:[0,6,-6],Head:[0,-26,20],R_Upperarm:[26,0,34],R_Forearm:[0,0,8],R_Hand:[0,0,-66],L_Upperarm:[-22,0,-8],L_Forearm:[0,-24,32],L_Thigh:[0,0,52],L_Calf:[0,0,-50],L_Foot:[0,0,-2],R_Thigh:[-4,0,-38],R_Calf:[0,0,-8],R_Foot:[0,0,42]},
+ defende:{...G,Waist:[0,-14,-4],Spine01:[0,0,-8],Head:[0,6,6],R_Upperarm:[4,0,-22],R_Forearm:[0,0,40],R_Hand:[0,0,-8],L_Upperarm:[-2,0,66],L_Forearm:[0,-128,40],L_Thigh:[0,0,42],L_Calf:[0,0,-46],R_Thigh:[-6,0,-18],R_Calf:[0,0,-34],R_Foot:[0,0,50]},
+ apanha:{...G,Waist:[0,-10,12],Spine01:[0,-6,12],Spine02:[0,0,10],Head:[6,0,10],R_Upperarm:[-46,0,-26],R_Forearm:[0,0,40],R_Hand:[0,0,10],L_Upperarm:[34,0,46],L_Forearm:[0,-10,40],L_Thigh:[0,0,44],L_Calf:[0,0,-26],L_Foot:[0,0,14],R_Thigh:[-4,0,6],R_Calf:[0,0,-34],R_Foot:[0,0,20]},
+ magia:{...G,Waist:[0,-16,4],Spine02:[0,0,4],Head:[0,8,6],R_Upperarm:[-10,0,158],R_Forearm:[0,0,12],R_Hand:[0,0,-78],L_Upperarm:[8,0,6],L_Forearm:[0,-20,26],L_Thigh:[0,0,12],L_Calf:[0,0,-6],R_Thigh:[-4,0,-10],R_Calf:[0,0,-4],R_Foot:[0,0,14]}};
+const ORDEM=['Waist','Spine01','Spine02','Head','R_Upperarm','R_Forearm','R_Hand','L_Upperarm','L_Forearm','L_Thigh','L_Calf','L_Foot','R_Thigh','R_Calf','R_Foot'],SOLA=['L_Foot','R_Foot','L_ToeBase','R_ToeBase'],alt=n=>B(n).getWorldPosition(V()).y-(n.endsWith('Foot')?.041:.018),NEUTRO=ossos.map(b=>[b,b.position.clone(),b.quaternion.clone(),b.scale.clone()]);
+window.pose=(a,b,t,ang,meia,cy)=>{window.antes=()=>{NEUTRO.forEach(([b,p,q,e])=>{b.position.copy(p);b.quaternion.copy(q);b.scale.copy(e)});o.position.set(0,0,0);o.updateMatrixWorld(true);
+ for(const n of ORDEM){const A=P[a][n]||[0,0,0],Z=P[b][n]||[0,0,0],k=A.map((v,i)=>v+(Z[i]-v)*t);for(const[i,e]of[[2,[0,0,1]],[0,[1,0,0]],[1,[0,1,0]]])k[i]&&gira(n,...e,k[i])}
+ o.updateMatrixWorld(true);o.position.y=-Math.min(...SOLA.map(alt));};const r=foto(-1,0,ang,meia,cy);window.antes=null;return r};
+window.info={anim:g.animations.map(a=>[a.name,+a.duration.toFixed(2),a.tracks.length]),ossos:ossos.map(b=>[b.name,...p(b.name)])};
+// foto do movimento n no tempo t (0..1), camera girada em graus; meia = metade da altura vista
+window.foto=(n,t,ang,meia=.75,cy=.5)=>{espada.visible=escudo.visible=n<0;o.position.set(0,0,0);mx.stopAllAction();if(n>=0){const a=mx.clipAction(g.animations[n]);a.reset().play();mx.setTime(g.animations[n].duration*Math.min(t,.9999))}else mx.setTime(0);o.updateMatrixWorld(true);{const h=B('Hip').getWorldPosition(V());o.position.x-=h.x-.02;o.position.z-=h.z}window.antes&&window.antes(t);
+Object.assign(c,{left:-meia,right:meia,top:meia,bottom:-meia});c.updateProjectionMatrix();const A=ang*Math.PI/180;c.position.set(Math.sin(A)*10,cy,Math.cos(A)*10);c.lookAt(0,cy,0);r.render(s,c);return r.domElement.toDataURL('image/png').slice(22)}});
+</script>
