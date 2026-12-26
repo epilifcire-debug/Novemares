@@ -17,3 +17,8 @@ O jogo não usa servidor nem variáveis de ambiente: o progresso fica no navegad
 Base dos primeiros bonecos em pixel art: nb3-pixel-character-craft (arte CC0).
 
 by: efcsys, https://www.efcsys.com
+
+## Magias (v0.19.0)
+- `site/magias.js`: fogo, raio, vento e água em três tempos (círculo no chão, energia juntando, golpe e rescaldo). `IMP` é a hora do impacto e `DUR` a duração, em segundos.
+- `site/sons.js`: explosão, trovão, rajada e correnteza sintetizadas por código, sem arquivo de áudio.
+- Conferir quadro a quadro: `python3 testes-tela/shot_magias.py`.

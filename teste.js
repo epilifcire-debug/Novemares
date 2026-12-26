@@ -82,3 +82,5 @@ for(const z of[2,3,4,5]){const c=G.ZONAS[z].chance;let t=0;for(let i=0;i<4000;i+
   assert.deepStrictEqual(JSON.parse(/const ARTE = (\[.*?\]);/.exec(sw)[1]), fs.readdirSync(v + 'art').sort(), 'sw.js com lista de artes antiga');
   JSON.parse(fs.readFileSync(v + 'manifest.webmanifest')).icons.forEach(i => assert(fs.existsSync(v + i.src)));
   console.log('app ok', V); }
+// magias.js e sons.js: sem erro de escrita, cada som inteiro, audível e sem estourar
+{new(require('vm').Script)(require('fs').readFileSync('site/magias.js','utf8'));const S=require('./site/sons.js');for(const k of S.nomes)for(const s of S.gera(k,22050)){let p=0,e=0;for(const v of s){A(Number.isFinite(v),'som '+k);p=Math.max(p,Math.abs(v));e+=v*v}A(p>.5&&p<=.96&&Math.sqrt(e/s.length)>.05&&Math.abs(s.at(-1))<.01,'som '+k+' '+p)}}
