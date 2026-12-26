@@ -13,6 +13,8 @@ Status: em teste, só o Murilo
 - v3, das vistas paradas do Gemini (`arte-gemini/murilo-vistas.jpg`; a capa das costas foi pintada por `vistas.py`): modelo `01a2b081-634a-75c4-a506-8ba044698ae8`. Conferido e aprovado na anatomia (`arte-gemini/3d/murilo-v3.glb`). Com esqueleto: modelo `01a2b084-2a26-7321-9001-c12f982268b9`; movimentos na ordem parado, correr, golpe, dano (tarefas `01a2b085-2af7…`, `2df1…`, `27fa…`, `30e2…`). Arquivo: `arte-gemini/3d/murilo-animado.glb`. Só a corrida da Tripo é usada; o golpe dela é de duas mãos e o dano é sentado no chão. As outras poses, a espada e o escudo são feitos em `anima.html`; `quadros.py` gera `sprites/*.png` e a amostra `murilo-movimentos.gif`. **Esperando o Eric aprovar para entrar no jogo.**
 - Vistas da arte original em `arte-gemini/3d/` (feitas por `arte-gemini/vistas.py`).
 
+**Estátuas:** o Eric mandou um GLB (31 MB, fora do repositório) com seis Murilos separados, um por pose da folha de batalha, sem esqueleto. Em pixel: `arte-gemini/3d/sprites/estatuas.png` (prepara, corta, parado, magia, defende, dano). Têm mais expressão e força que o animado, mas não se mexem. Decisão com o Eric.
+
 **Próximos passos:** Eric aprova os movimentos; trocar os desenhos do Murilo no jogo; repetir com Lívia e Ravi (modelo ~40 créditos, esqueleto ~20, corrida ~10; as poses são por conta da casa).
 
 **Lívia e Ravi:** faltam as quatro vistas com as mãos vazias (comando do Gemini já enviado ao Eric).
