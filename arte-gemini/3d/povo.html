@@ -1,0 +1,44 @@
+<body style="margin:0"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+// Guarda do castelo, sentinela da gruta e lenhador, por código, olhando para +x. ?q=guarda|sentinela|lenhador
+import * as T from 'three';
+const Q=new URLSearchParams(location.search).get('q'),r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}),s=new T.Scene(),c=new T.OrthographicCamera(-1,1,1,-1,.01,50);
+const deg=new T.DataTexture(new Uint8Array([95,165,225,255]),4,1,T.RedFormat);deg.needsUpdate=true;
+const M=(q,d=0)=>new T.MeshToonMaterial({color:q,gradientMap:deg,side:T.DoubleSide,emissive:q,emissiveIntensity:d}),L=q=>new T.MeshBasicMaterial({color:q,side:T.DoubleSide}),G=p=>{const g=new T.Group();p.add(g);return g};
+const E=(p,m,x,y,z,a,b=a,d=a)=>{const q=new T.Mesh(new T.SphereGeometry(1,28,20),m);q.position.set(x,y,z);q.scale.set(a,b,d);p.add(q);return q};
+const cil=(p,m,x,y,z,a,b,h,rx=0,rz=0)=>{const q=new T.Mesh(new T.CylinderGeometry(a,b,h,20),m);q.position.set(x,y,z);q.rotation.set(rx,0,rz);p.add(q);return q};
+const cx=(p,m,x,y,z,a,b,d,rz=0)=>{const q=new T.Mesh(new T.BoxGeometry(a,b,d),m);q.position.set(x,y,z);q.rotation.z=rz;p.add(q);return q};
+const torno=(p,m,l,a=0,b=Math.PI*2)=>{const q=new T.Mesh(new T.LatheGeometry(l.map(v=>new T.Vector2(...v)),40,a,b),m);p.add(q);return q};
+const ACO=M('#a9b4c6'),ACO2=M('#7d889d'),ESC=M('#4a5268'),OURO=M('#f2b83a',.15),COURO=M('#6d4326'),MAD=M('#8a5a30'),PELE=M('#f3bd93',.12),PRETO=L('#1a1226'),BR=L('#fff');
+const lenha=Q==='lenhador',COR={guarda:['#2456b8','#e8edf8','#2f6fe0'],sentinela:['#2e7a4a','#d8c48a','#2e7a4a'],lenhador:['#b8322c','#2b2430','#4a5a78']}[Q],TUN=M(COR[0]),DET=M(COR[1]),CAL=lenha?M(COR[2]):ESC;
+const corpo=G(s);
+// pernas: coxa e canela com dobra no joelho
+const pernas=[1,-1].map(z=>{const q=G(corpo);q.position.set(0,.30,z*.062);cil(q,CAL,0,-.06,0,.062,.052,.14);const j=G(q);j.position.y=-.125;if(lenha){cil(j,CAL,0,-.03,0,.052,.05,.08);cil(j,COURO,0,-.095,0,.056,.052,.09)}else{cil(j,ACO,0,-.06,0,.052,.046,.13);E(j,ACO2,.03,.0,0,.036,.04,.042)}E(j,lenha?COURO:ACO2,.035,-.145,0,.082,.036,.05);return[q,j]});
+// tronco
+torno(corpo,lenha?TUN:ACO,[[.10,.30],[.115,.38],[.135,.50],[.12,.58],[.05,.625]]).scale.z=1.12;
+if(lenha){for(const y of[.40,.47,.54])torno(corpo,DET,[[.128+(y-.4)*.08,y],[.129+(y-.4)*.08,y+.016]]).scale.z=1.12;for(const z of[1,-1])cx(corpo,COURO,.118,.47,z*.055,.045,.22,.024,.1);cil(corpo,COURO,0,.325,0,.118,.114,.035).scale.z=1.1;cx(corpo,OURO,.118,.325,0,.02,.034,.04);torno(corpo,CAL,[[.112,.24],[.115,.31]]).scale.z=1.1}
+else{const f=.95;for(const a of[Math.PI/2-f,Math.PI*1.5-f]){torno(corpo,TUN,[[.165,.185],[.142,.31],[.142,.42],[.147,.51],[.115,.595]],a,2*f);torno(corpo,DET,[[.169,.18],[.165,.205]],a,2*f)}cil(corpo,COURO,0,.345,0,.148,.148,.035);cx(corpo,OURO,.148,.345,0,.02,.04,.045);
+ cil(corpo,OURO,.150,.475,0,.020,.044,.055);E(corpo,OURO,.150,.503,0,.021);E(corpo,OURO,.152,.44,0,.013)} // sino no peito
+// braços
+const bracos=[1,-1].map(z=>{const g=G(corpo);g.position.set(0,.555,z*.158);lenha?E(g,TUN,0,-.01,0,.062,.06,.055):(E(g,ACO,0,.005,z*.006,.076,.066,.068),torno(g,OURO,[[.074,-.02],[.077,-.008]]).scale.z=.9);cil(g,lenha?TUN:ESC,0,-.075,0,.045,.042,.13);const j=G(g);j.position.y=-.13;cil(j,lenha?PELE:ACO,0,-.045,0,.044,.038,.10);E(j,lenha?PELE:COURO,0,-.115,0,.042);return[g,j]});
+// cabeça
+const cab=G(corpo);cab.position.y=.79;
+const olhos=()=>{for(const z of[1,-1]){E(cab,BR,.148,-.02,z*.062,.02,.032,.026);E(cab,L(lenha?'#4a6b3a':'#5a3a22'),.158,-.022,z*.06,.016,.026,.018);E(cab,PRETO,.166,-.018,z*.06,.012,.018,.012)}};
+if(Q==='guarda'){E(cab,ACO,0,0,0,.172,.18,.172);cil(cab,ACO,0,-.085,0,.166,.135,.12);torno(cab,ACO2,[[.176,-.012],[.18,.03]]);E(cab,PRETO,.06,-.028,0,.122,.026,.135);cx(cab,PRETO,.158,-.09,0,.03,.09,.012);
+ for(const z of[1,-1]){E(cab,L('#ffe9a8'),.176,-.028,z*.055,.01,.014,.024);for(const y of[-.075,-.105])cx(cab,PRETO,.142,y,z*.06,.04,.012,.034)}
+ cx(cab,OURO,.02,.135,0,.27,.03,.03);const PL=M(COR[2]);for(const[x,y,a,b]of[[.06,.215,.05,.062],[-.01,.235,.062,.072],[-.085,.215,.065,.075],[-.145,.15,.055,.08],[-.17,.06,.04,.08]])E(cab,PL,x,y,0,a,b,.042)}
+if(Q==='sentinela'){const BA=M('#7a4a28');E(cab,PELE,.01,-.01,0,.155,.155,.155);E(cab,BA,-.03,-.02,0,.15,.15,.165);E(cab,BA,.075,-.115,0,.085,.085,.105);E(cab,BA,.125,-.062,0,.04,.018,.062);E(cab,PELE,.165,-.045,0,.018,.018,.018);olhos();for(const z of[1,-1])E(cab,BA,.148,.022,z*.062,.02,.012,.034);
+ torno(cab,ACO,[[0,.19],[.10,.17],[.155,.10],[.165,.055]]);torno(cab,ACO2,[[.16,.06],[.262,.028],[.262,.018],[.16,.045]]);torno(cab,OURO,[[.166,.05],[.168,.07]]);E(cab,OURO,0,.19,0,.022);
+ torno(corpo,TUN,[[.10,.63],[.16,.60],[.19,.52],[.205,.46]],Math.PI/2+.75,Math.PI*2-1.5).scale.z=1.12;torno(corpo,M('#1f5a36'),[[.19,.55],[.225,.36],[.25,.19]],Math.PI*1.5-1.1,2.2)}
+if(lenha){const BA=M('#9a4a1e');E(cab,PELE,.01,0,0,.158,.158,.158);E(cab,BA,-.035,0,0,.155,.155,.17);E(cab,BA,.07,-.125,0,.10,.115,.125);E(cab,BA,.13,-.068,0,.045,.022,.075);E(cab,PELE,.17,-.045,0,.024,.022,.024);olhos();for(const z of[1,-1])E(cab,BA,.148,.028,z*.062,.022,.014,.036);
+ torno(cab,M('#2f6b52'),[[0,.215],[.09,.20],[.15,.135],[.168,.06]]);torno(cab,M('#3f8a6a'),[[.172,.045],[.178,.06],[.172,.09]]);E(cab,M('#3f8a6a'),0,.225,0,.035)}
+// o que levam na mão direita (+z)
+const arma=G(corpo);if(lenha){arma.position.set(-.02,.60,.17);arma.rotation.set(0,0,2.25);cil(arma,MAD,0,.0,0,.016,.016,.52);cx(arma,ESC,.03,.21,0,.10,.07,.03);const f=new T.Shape();f.moveTo(.07,.245);f.lineTo(.15,.28);f.quadraticCurveTo(.175,.21,.15,.14);f.lineTo(.07,.175);const l=new T.Mesh(new T.ExtrudeGeometry(f,{depth:.024,bevelEnabled:false}),ACO);l.position.z=-.012;arma.add(l)}
+else{arma.position.set(.115,0,.205);cil(arma,MAD,0,.52,0,.015,.015,1.0);const p=new T.Mesh(new T.ConeGeometry(.042,.15,4),ACO);p.position.y=1.09;p.scale.x=.5;p.rotation.y=Math.PI/4;arma.add(p);E(arma,OURO,0,1.01,0,.024);if(Q==='guarda'){const b=new T.Mesh(new T.PlaneGeometry(.13,.10),TUN);b.position.set(-.075,.945,0);arma.add(b);const b2=new T.Mesh(new T.PlaneGeometry(.13,.02),OURO);b2.position.set(-.075,.89,0);arma.add(b2)}}
+s.add(new T.AmbientLight('#fff',1.35));const luz=new T.DirectionalLight('#fff6e0',2.3);s.add(luz);
+window.quadro=(k,ang,mx,my,cima)=>{const a=ang*Math.PI/180,e=cima*Math.PI/180,v=k>=0,w=k*2*Math.PI,S=v?Math.sin(w):0,C=v?Math.cos(w):0;
+ pernas.forEach(([q,j],i)=>{const z=i?-1:1,p=Math.max(0,z*C);q.rotation.z=v?.08+z*S*.62:0;j.rotation.z=v?-.10-.95*p:0});corpo.position.y=v?-.022*Math.abs(S)+.006:0;corpo.rotation.x=C*.02;corpo.rotation.z=v?-.03:0;
+ bracos.forEach(([q,j],i)=>{const z=i?-1:1,seg=!i;q.rotation.x=seg?0:.12;q.rotation.z=seg?(lenha?.95:.42):(v?-z*S*.6:.05);j.rotation.z=seg?(lenha?1.6:.75):(v?.35:.15)});arma.position.y=(lenha?.60:0)+(v?.012*C*C:0);
+ r.setSize(mx*1400,my*1400);c.left=-mx;c.right=mx;c.top=my;c.bottom=-my;c.updateProjectionMatrix();const h=my-.085,o=new T.Vector3(0,h/Math.cos(e),0);c.position.set(Math.sin(a)*5*Math.cos(e),o.y+5*Math.sin(e),Math.cos(a)*5*Math.cos(e));c.lookAt(o);
+ luz.position.set(Math.sin(a-.7)*3,4,Math.cos(a-.7)*3);r.render(s,c);return r.domElement.toDataURL().split(',')[1]};window.pronto=1;
+</script>

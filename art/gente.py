@@ -1,5 +1,5 @@
-# Moradores com passos: site/art/gente.png. Quadro de 64x72 (32x36 no jogo). Cada pessoa: 8 passos x 4 direcoes (frente, direita, costas, esquerda), 8 pessoas por coluna.
-# A rainha vem de arte-gemini/3d/sprites/rainha.png (rainha.py).
+# Moradores com passos: site/art/gente.png. Quadro de 64x72 (32x36 no jogo). Cada pessoa: 8 passos + parado x 4 direcoes (frente, direita, costas, esquerda), 8 pessoas por coluna.
+# A rainha vem de arte-gemini/3d/sprites/rainha.png (povo.py), como o guarda, o lenhador e a sentinela.
 # Uso: python3 art/gente.py <pasta do nb3-pixel-character-craft (CC0)>
 import sys,os,colorsys,numpy as np,cv2
 G=sys.argv[1].rstrip('/')+'/';AQUI=os.path.dirname(os.path.abspath(__file__));CW,CH=64,72
@@ -28,19 +28,19 @@ R=lambda b,roupa,cabelo=None,alt=60:(b,dict(roupa=roupa,cabelo=cabelo),alt)
 GENTE=[R('j',(.78,1.5,1),(.12,2.4,2.3)),R('w',(0,.4,.75),None,62),R('j',(.3,1,1)),R('b',(.55,1,1),None,48),R('g',(.1,1.2,1.25),None,62),
  R('j',(.6,.5,.8),(0,.08,2.7),57),R('b',(0,.9,1),(0,.3,1.6),60),R('j',(.55,1.3,1),(0,1.4,1.5)),R('g',(.28,.8,1),(0,.1,3),59),R('w',(.72,.9,1)),
  R('j',(.12,1.4,1),(.02,1.6,1.9)),R('b',(.3,.8,.8),(0,.1,2.4),57),R('g',(.5,1,1.2),None,61),R('j',(.42,1.2,.9),(.95,1.5,1.2)),R('w',(.95,1,.8),None,62)]
-S=np.zeros((8*4*CH,16*CW,4),np.float32)
+S=np.zeros((8*4*CH,18*CW,4),np.float32)
 for n,(b,regra,alt) in enumerate(GENTE):
     D=B[b];ys=[np.nonzero(q[...,3].any(1))[0] for l in D for q in l];topo=min(y[0] for y in ys);pe=max(y[-1] for y in ys)+1
     for l in range(4):
-        for k in range(8):
-            q=dobra(cores(D[l][k],regra,topo,pe-topo));e=alt/(2*(pe-topo));p=q.copy();p[...,:3]*=p[...,3:]
+        for k in range(9):
+            q=dobra(cores(D[l][k if k<8 else 2],regra,topo,pe-topo));e=alt/(2*(pe-topo));p=q.copy();p[...,:3]*=p[...,3:]
             t=cv2.resize(p,None,fx=e,fy=e,interpolation=cv2.INTER_AREA if e<1 else cv2.INTER_NEAREST);t[...,:3]/=np.maximum(t[...,3:],.01);t[...,:3]=np.clip(t[...,:3]+(t[...,:3]-cv2.GaussianBlur(t[...,:3],(0,0),.9))*.5,0,1);t[...,3]=t[...,3]>.5;t[t[...,3]==0]=0
-            pt=round(pe*2*e);x0=n//8*8*CW+k*CW;y0=(n%8*4+l)*CH;cx=t.shape[1]//2
+            pt=round(pe*2*e);x0=n//8*9*CW+k*CW;y0=(n%8*4+l)*CH;cx=t.shape[1]//2
             for y in range(t.shape[0]):
                 Y=CH-6-pt+y
                 if not t[y,:,3].any():continue
                 assert 0<=Y<CH,(n,l,k,Y);a=max(0,cx-CW//2);S[y0+Y,x0+(CW//2-cx+a):x0+(CW//2-cx+a)+min(CW,t.shape[1]-a)]=t[y,a:a+CW]
-S[:4*CH,:8*CW]=cv2.cvtColor(cv2.imread(AQUI+'/../arte-gemini/3d/sprites/rainha.png',-1),cv2.COLOR_BGRA2RGBA)/np.float32(255)
+for n,q in{0:'rainha',1:'guarda',9:'lenhador',14:'sentinela'}.items():S[n%8*4*CH:(n%8+1)*4*CH,n//8*9*CW:(n//8+1)*9*CW]=cv2.cvtColor(cv2.imread(AQUI+f'/../arte-gemini/3d/sprites/{q}.png',-1),cv2.COLOR_BGRA2RGBA)/np.float32(255)
 # 255 cores: a folha cai de 1,7 MB para uns 400 KB
 from PIL import Image
 m=S[...,3]>0;px=S[m][:,:3]*255;cv2.setRNGSeed(1);am=px[np.random.default_rng(1).choice(len(px),60000)];_,_,ce=cv2.kmeans(am,255,None,(3,20,.5),1,cv2.KMEANS_PP_CENTERS)

@@ -15,7 +15,7 @@ with sync_playwright() as pw:
     b=pw.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);g=b.new_page();e=[];g.on('pageerror',lambda x:e.append(str(x)));g.goto(f'http://127.0.0.1:{S.server_port}/anima.html?m=murilo-animado.glb');g.wait_for_function('window.pronto');g.evaluate('window.pronto');g.evaluate(f'mapa({CIMA})')
     ANG=(90,0,270,180)
     F={'anda':[[quadro(g.evaluate('a=>anda(...a)',[k,a,MEIA,CY])) for k in [-1]+[i/8 for i in range(8)]] for a in ANG],
-       'corre':[[quadro(g.evaluate('a=>foto(1,...a)',[i/16,a,MEIA,CY])) for i in range(8)] for a in ANG]};assert not e,e
+       'corre':[[quadro(g.evaluate('a=>corre(...a)',[i/8,a,MEIA,CY])) for i in range(8)] for a in ANG]};assert not e,e
 for n,R in F.items():
     for l in R:
         for q in l:assert not(q[0].any() or q[-1].any() or q[:,0].any() or q[:,-1].any()),n+' saiu do quadro'

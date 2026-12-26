@@ -1,5 +1,5 @@
 // Guarda o jogo inteiro para abrir sem internet. A versão muda junto com a do index.html (teste.js confere).
-const V = '0.17.0', CACHE = 'sete-sinos-' + V;
+const V = '0.17.1', CACHE = 'sete-sinos-' + V;
 const ARTE = ["anda.png", "anda2.png", "armadurarei.png", "arqueiro.png", "caramujo.png", "caranguejo.png", "caranguejorei.png", "corre.png", "corre2.png", "coruja.png", "dragao.png", "esqueleto.png", "floresta.png", "gente.png", "goblin.png", "gruta.png", "ilha-dados.png", "ilha.png", "javali.png", "javalirei.png", "lagarto.png", "livia.png", "livia2.png", "mordrake.png", "murilo.png", "murilo2.png", "noite.png", "placas.png", "praia.png", "r-livia-rosto.webp", "r-livia.webp", "r-murilo-rosto.webp", "r-murilo.webp", "r-ravi-rosto.webp", "r-ravi.webp", "ravi.png", "ravi2.png", "serra.png", "slime.png", "tarde.png"];
 const FIXOS = ['./', '404.html', 'manifest.webmanifest', 'icones/192.png', 'icones/512.png'];
 const COM_V = ['engine.js', 'ilha.js', 'mapa.js', ...ARTE.map(a => 'art/' + a)];
