@@ -12,6 +12,10 @@ async def main():
             await pg.wait_for_selector("#cmd button, #ok",timeout=60000)
             if await pg.query_selector("#ok"):break
             nome=await pg.inner_text(".her.vez b");n=feito.get(nome,0);k=["atacar",MAG[nome],"defender"][min(n,2)];feito[nome]=n+1
+            for g in("magias","tecnicas"):                              # magia e técnica ficam dentro dos menus
+                if not await pg.query_selector(f"#cmd [data-k={k}]"):
+                    if await pg.query_selector("#volta"):await pg.click("#volta")
+                    if await pg.query_selector(f"#cmd [data-g={g}]:not([disabled])"):await pg.click(f"#cmd [data-g={g}]")
             await pg.click(f"#cmd [data-k={k}]")
             if n<2:
                 for q in range(18):await pg.wait_for_timeout(28);await pg.screenshot(path=f"/tmp/p_{nome}_{k}_{q:02d}.png",clip=dict(x=0,y=0,width=375,height=282))

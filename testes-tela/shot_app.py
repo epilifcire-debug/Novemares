@@ -15,7 +15,7 @@ async def main():
         await c.set_offline(True);await pg.reload();await pg.click('#ini',timeout=40000);await pg.click('#comeca');await pg.wait_for_selector('#dir');print('joga sem internet ok');await c.set_offline(False)
         # versão nova
         for f in('index.html','sw.js'):
-            t=open(f'{d}/{f}').read().replace('0.15.0','9.9.9');open(f'{d}/{f}','w').write(t)
+            t=open(f'{d}/{f}').read().replace('0.16.0','9.9.9');open(f'{d}/{f}','w').write(t)
         await pg.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.update())");await pg.wait_for_selector('#nova:not([hidden])',timeout=30000);await pg.screenshot(path='/tmp/p3.png')
         await pg.click('#nova-sim');await pg.wait_for_function("document.body.innerText.includes('v9.9.9')",timeout=40000);assert 'Continuar' in await pg.inner_text('#ini');assert await pg.evaluate("caches.keys().then(k=>k.join())")=='sete-sinos-9.9.9';print('atualiza e mantém o progresso ok')
         await pg.wait_for_timeout(2500);assert await pg.is_hidden('#nova')
