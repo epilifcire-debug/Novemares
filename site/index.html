@@ -110,12 +110,12 @@ a{color:inherit}
 <div id="noite" class="px" hidden><span aria-hidden="true">☾</span>Zzz...</div>
 <section id="painel"><p class="dica">Abrindo os portões…</p></section>
 </main>
-<script src="engine.js?v=0.17.1"></script>
-<script src="ilha.js?v=0.17.1"></script>
-<script src="mapa.js?v=0.17.1"></script>
+<script src="engine.js?v=0.18.0"></script>
+<script src="ilha.js?v=0.18.0"></script>
+<script src="mapa.js?v=0.18.0"></script>
 <script>
 {
-const VERSAO='v0.17.1', $=s=>document.querySelector(s), painel=$('#painel'), cx=$('#tela').getContext('2d');
+const VERSAO='v0.18.0', $=s=>document.querySelector(s), painel=$('#painel'), cx=$('#tela').getContext('2d');
 const calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PE=`<p class="pe"><a href="https://www.efcsys.com">by: efcsys</a><br>${VERSAO}</p>`;
@@ -126,7 +126,7 @@ const ROSTO={livia:[86,60,48],ravi:[90,58,48],murilo:[82,57,50],slime:[14,16,44]
 for(const k of['livia','ravi','murilo'])ROSTO[k+'2']=ROSTO[k];
 const img={}, branco={};
 let andou=0;
-const pega=(k,vez=0)=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{img[k]=i;andou++;progresso();ok()};i.onerror=()=>vez<3?setTimeout(()=>pega(k,vez+1).then(ok,no),500*2**vez):no(Error(k));i.src=`art/${k}.${k.startsWith('r-')?'webp':'png'}?v=0.17.1${vez?'&r='+vez:''}`});
+const pega=(k,vez=0)=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{img[k]=i;andou++;progresso();ok()};i.onerror=()=>vez<3?setTimeout(()=>pega(k,vez+1).then(ok,no),500*2**vez):no(Error(k));i.src=`art/${k}.${k.startsWith('r-')?'webp':'png'}?v=0.18.0${vez?'&r='+vez:''}`});
 const progresso=()=>{const p=$('#painel progress');if(p)p.value=andou};
 // só desiste se ficar 30 s sem chegar nada
 const carrega=Promise.race([new Promise((_,no)=>{let a=-1;const t=setInterval(()=>{if(andou===Object.keys(ART).length)clearInterval(t);else if(andou===a){clearInterval(t);no(Error('parou'))}a=andou},30000)}),Promise.all(Object.keys(ART).map(k=>pega(k)))]).then(()=>{for(const k in ART)if(ART[k]){const i=img[k],c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);branco[k]=c}});
@@ -193,7 +193,7 @@ function ator(a,s,dt){if(a.oculto)return;const[w,h,n,D=1]=ART[a.arte],heroi=a.x.
  if(a.x.carga){cx.globalCompositeOperation='lighter';for(const r of[10,18,30]){cx.globalAlpha=.22+.1*Math.sin(s*12);cx.fillStyle='#ff8a3c';cx.beginPath();cx.arc(-17,-105,r,0,7);cx.fill()}cx.globalCompositeOperation='source-over'}
  const sel=alvoSel&&alvoSel.includes(a.x.id);
  if(a.flash>0||sel){cx.globalAlpha=sel?(bat?1:.3)*(.18+.14*Math.sin(s*7)):Math.min(1,a.flash*6);cx.drawImage(branco[a.arte],f*w*D,0,w*D,h*D,-w/2,-h+pe,w,h);a.flash-=dt}
- cx.restore();cx.globalAlpha=1;if(a.pose?.k==='corta'&&a.x.id==='murilo')rastro(x,y,a,dt);if(a.pose?.k==='conjura')orbe(x,y,a.pose,s,a.x.id);
+ cx.restore();cx.globalAlpha=1;if(a.pose?.k==='corta')rastro(x,y,a,dt);if(a.pose?.k==='conjura')orbe(x,y,a.pose,s,a.x.id);
  if(heroi&&!mor&&(a.x.guarda||bat&&bat.muralha))cx.drawImage(ico.escudo,x-24,y-34,12,12)}
 const tintas={};function tinta(k,c){if(!tintas[k]){const e=document.createElement('canvas');e.width=img[k].width;e.height=img[k].height;const g=e.getContext('2d');g.drawImage(img[k],0,0);g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,e.width,e.height);tintas[k]=e}return tintas[k]}
 const cinzas={};function cinza(k){if(!cinzas[k]){const e=document.createElement('canvas');e.width=img[k].width;e.height=img[k].height;const g=e.getContext('2d');g.drawImage(img[k],0,0);const d=g.getImageData(0,0,e.width,e.height),p=d.data;for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=Math.min(255,p[i]*.3+p[i+1]*.59+p[i+2]*.11+18);g.putImageData(d,0,0);cinzas[k]=e}return cinzas[k]}
@@ -220,9 +220,10 @@ const DUR={flecha:.5,lamina:.36,duplo:.6,mordida:.62,impacto:.42,fogo:.75,agua:.
 // ---- golpes dos heróis: espada na mão, rastro do corte, círculo e orbe de magia
 const pixeliza=()=>{const d=gc.getImageData(0,0,GW,GH),p=d.data;for(let i=3;i<p.length;i+=4)p[i]=p[i]>110?255:0;gc.putImageData(d,0,0)};
 function circulo(x,y,p,s){const c=CORT[p.el]||'#fff',v=Math.min(1,p.v*2.2);gc.clearRect(0,0,GW,GH);gc.save();gc.translate(PX,60);gc.scale(1,.36);for(const[r,l]of[[34,3.4],[27,2]]){gc.strokeStyle=c;gc.lineWidth=l;gc.beginPath();gc.arc(0,0,r*v,0,6.29);gc.stroke()}for(let i=0;i<2;i++){gc.beginPath();for(let k=0;k<=3;k++){const a=s*2.4+k*2.094+i*1.047;gc.lineTo(Math.cos(a)*27*v,Math.sin(a)*27*v)}gc.stroke()}gc.restore();pixeliza();cx.globalAlpha=.95;cx.drawImage(gol,Math.round(x-PX),Math.round(y-60));cx.globalAlpha=1}
-// rastro da espada do Murilo: meia-lua do alto ate a ponta da lamina no corte
-function rastro(x,y,a,dt){if(!a.corte)a.corte=0;const k=(a.corte+=dt)/.3;if(k>=1)return;gc.clearRect(0,0,GW,GH);const ate=Math.min(1,k*3),de=Math.max(0,k*1.5-.5);for(const[c,l]of[['#7fd0ff',13],['#fff',7]]){const P=[],Q=[];for(let i=0;i<=16;i++){const u=de+(ate-de)*i/16,g=-1.75+u*2.3,R=36+u*13,e=l*Math.sin(i/16*3.14)*(1-k*.6);P.push([34+Math.cos(g)*R,76+Math.sin(g)*R]);Q.unshift([34+Math.cos(g)*(R-e),76+Math.sin(g)*(R-e)])}if(ate>de)poli(c,...P,...Q)}pixeliza();cx.drawImage(gol,Math.round(x-26),Math.round(y-108))}
-const PONTA={murilo:[-6,-71],livia:[-18,-47],ravi:[-3,-78]}; // onde a magia nasce: ponta da espada ou do cajado
+// rastro do golpe: meia-lua [ângulo inicial, giro, atraso, cor]. Murilo: uma, de cima para baixo; Ravi: as duas espadas cruzando; Lívia: água subindo
+const RASTRO={murilo:[[-1.75,2.3,0,'#7fd0ff']],ravi:[[-1.75,2.3,0,'#5fe0c0'],[.75,-2.4,.22,'#ffe27a']],livia:[[.7,-2,0,'#3f9cf0']]};
+function rastro(x,y,a,dt){if(!a.corte)a.corte=0;a.corte+=dt;gc.clearRect(0,0,GW,GH);let tem=false;for(const[ini,giro,atraso,cor]of RASTRO[a.x.id]){const k=a.corte/.3-atraso;if(k<=0||k>=1)continue;const ate=Math.min(1,k*3),de=Math.max(0,k*1.5-.5);if(ate<=de)continue;tem=true;for(const[c,l]of[[cor,13],['#fff',7]]){const P=[],Q=[];for(let i=0;i<=16;i++){const u=de+(ate-de)*i/16,g=ini+u*giro,R=36+u*13,e=l*Math.sin(i/16*3.14)*(1-k*.6);P.push([34+Math.cos(g)*R,76+Math.sin(g)*R]);Q.unshift([34+Math.cos(g)*(R-e),76+Math.sin(g)*(R-e)])}poli(c,...P,...Q)}}if(tem){pixeliza();cx.drawImage(gol,Math.round(x-26),Math.round(y-108))}}
+const PONTA={murilo:[-6,-71],livia:[-18,-49],ravi:[-8,-81]}; // onde a magia nasce: ponta da espada ou do cajado
 function orbe(x,y,p,s,id){const c=CORT[p.el]||'#fff';gc.clearRect(0,0,GW,GH);const r=2+p.v*8+Math.sin(s*30)*.8,X=PX+PONTA[id][0],Y=PY+PONTA[id][1];for(const[k,q]of[[c,r+2],['#fff',r*.62]]){gc.fillStyle=k;gc.beginPath();gc.arc(X,Y,q,0,7);gc.fill()}for(let i=0;i<9;i++){const u=(s*1.8+rn(i))%1,a=i*.7+s*3,d=26*(1-u);gc.fillStyle=i%2?c:'#fff';gc.fillRect(X+Math.cos(a)*d,Y+Math.sin(a)*d,2,2)}pixeliza();cx.drawImage(gol,Math.round(x-PX),Math.round(y-PY))}
 function golpear(t,k){if(GOLPE[k])golpes.push({x:t.bx,y:t.by+(t.x.lado==='h'?2:-6),k,t:0,e:ART[t.arte][1]>170?1.5:1})}
 function desGolpes(dt){golpes=golpes.filter(g=>(g.t+=dt)<DUR[g.k]);for(const g of golpes){gc.clearRect(0,0,GW,GH);GOLPE[g.k](g.t/DUR[g.k]);
@@ -319,7 +320,7 @@ function convite(){musica('');vaga=1;painel.innerHTML=`<div class="titulo"><h1>S
 function filme(){const f=$('#filme'),v=document.createElement('video'),b=f.querySelector('button');let fim=false;
  const sai=()=>{if(fim)return;fim=true;v.pause();v.removeAttribute('src');v.load();v.remove();f.hidden=true;document.removeEventListener('visibilitychange',olha);removeEventListener('keydown',tecla);try{localStorage[VIU]='1'}catch{}titulo();$('#ini').focus({preventScroll:true})};
  const olha=()=>{if(document.hidden)v.pause();else v.play().catch(sai)},tecla=e=>{if(e.key==='Escape')sai()};
- musica('');v.playsInline=true;v.muted=!som;v.src='abertura.mp4?v=0.17.1';v.onended=v.onerror=sai;b.onclick=sai;f.prepend(v);f.hidden=false;b.focus();document.addEventListener('visibilitychange',olha);addEventListener('keydown',tecla);v.play().catch(sai)}
+ musica('');v.playsInline=true;v.muted=!som;v.src='abertura.mp4?v=0.18.0';v.onended=v.onerror=sai;b.onclick=sai;f.prepend(v);f.hidden=false;b.focus();document.addEventListener('visibilitychange',olha);addEventListener('keydown',tecla);v.play().catch(sai)}
 let instala=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instala=e;const b=$('#instala');if(b)b.hidden=false});addEventListener('appinstalled',()=>{instala=null;const b=$('#instala');if(b)b.hidden=true});
 const iphone=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone&&!window.claude;
 function titulo(){menuCheio(false);modo='mapa';vaga=1;livreAndar=false;aviso();$('#fila').hidden=true;musica('reino');const m=sv.comecou;

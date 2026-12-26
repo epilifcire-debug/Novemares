@@ -19,7 +19,7 @@ if __name__=='__main__':
         x,y,l=dict(murilo=(530,20,720),livia=(560,60,700),ravi=(560,50,720))[n];grava(f'../site/art/r-{n}-rosto.webp',menor(o[y:y+l,x:x+l],168,168))
     # ---- batalha: 6 poses por heroi, na ordem parado, prepara, ataca, defende, dano, magia
     FW,FH,D=112,92,2
-    def figuras(arq):
+    def figuras(arq):                                       # usada por 3d/folha6.py
         o=tira(arq);H,W=o.shape[:2]
         v=np.maximum(0,np.minimum(o[...,0],o[...,2])-o[...,1]-.03);o[...,0]-=v;o[...,2]-=v      # nenhuma roupa e rosa: tira o reflexo do fundo
         k,lab,st,ce=cv2.connectedComponentsWithStats((o[...,3]>.5).astype(np.uint8));g=[j for j in range(1,k) if st[j][4]>W*H*.01]
@@ -31,18 +31,17 @@ if __name__=='__main__':
                 if q not in g and st[q][4]>40 and x-4<=ce[q][0]<=x+w+4 and y<=ce[q][1]<=y+h:m|=(lab[y:y+h,x:x+w]==q).astype(np.uint8)
             c[...,3]*=m;out.append(c)
         return out
-    a=figuras('ravi-batalha.jpg');b=figuras('ravi-batalha2.jpg');P=dict(murilo=[cv2.imread(p,-1).astype(np.float32)/255 for p in sorted(glob('3d/poses/*.webp'))],  # fotos do modelo 3D
-        livia=figuras('livia-batalha.jpg'),ravi=[a[0],a[1],a[2],b[0],a[3],b[1]])
+    P={n:[cv2.imread(p,-1).astype(np.float32)/255 for p in sorted(glob(f'3d/poses/{n}/*.webp'))] for n in('murilo','livia','ravi')}   # fotos dos modelos 3D (3d/estatuas.py)
     ALT=dict(murilo=59,livia=57,ravi=60)
     for n,L in P.items():
         assert len(L)==6,(n,len(L));e=ALT[n]/L[0].shape[0]*D;fr=[]
         for c in L:
             pes=np.nonzero(c[-max(4,int(L[0].shape[0]*.1)):,:,3]>.5)[1];cx=(pes.min()+pes.max())/2*e
             t=menor(c,round(c.shape[1]*e),round(c.shape[0]*e));t[...,3]=t[...,3]>.5
-            if n=='murilo':t[...,:3]=np.clip(t[...,:3]+(t[...,:3]-cv2.GaussianBlur(t[...,:3],(0,0),1.1))*.7,0,1)   # a foto do 3D sai macia: firma o traco
+            t[...,:3]=np.clip(t[...,:3]+(t[...,:3]-cv2.GaussianBlur(t[...,:3],(0,0),1.1))*.7,0,1)   # a foto do 3D sai macia: firma o traco
             f=np.zeros((FH*D,FW*D,4),np.float32);X=round(FW*D/2-cx);Y=FH*D-3*D-t.shape[0]
             assert Y>=0 and X>=0 and X+t.shape[1]<=FW*D,(n,X,Y,t.shape);f[Y:Y+t.shape[0],X:X+t.shape[1]]=t;f[f[...,3]==0]=0
-            if n=='murilo':b=(cv2.dilate(f[...,3],np.array([[0,1,0],[1,1,1],[0,1,0]],np.uint8))>0)&(f[...,3]==0);f[b]=(.13,.07,.13,1)   # contorno, que o 3D nao tem
+            b=(cv2.dilate(f[...,3],np.array([[0,1,0],[1,1,1],[0,1,0]],np.uint8))>0)&(f[...,3]==0);f[b]=(.13,.07,.13,1)   # contorno, que o 3D nao tem
             fr.append(f)
         im=np.clip(np.concatenate(fr,1),0,1);cv2.imwrite(f'../site/art/{n}.png',(im*255).round().astype(np.uint8))
         h,s_,v=cv2.split(cv2.cvtColor(im[...,:3].astype(np.float32),cv2.COLOR_BGR2HSV));op=im[...,3]>0                # cores do 2o grau
