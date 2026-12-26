@@ -24,4 +24,4 @@ by: efcsys, https://www.efcsys.com
 - Conferir quadro a quadro: `python3 testes-tela/shot_magias.py`.
 
 ## Publicação
-O GitHub Pages publica `site/` sozinho a cada envio para a `main` (`.github/workflows/pages.yml`). Endereço: https://epilifcire-debug.github.io/Novemares/
+O GitHub Pages publica a branch `main` (raiz) a cada envio. O `index.html` da raiz leva para `site/`, onde está o jogo; `404.html` da raiz é cópia de `site/404.html`. Endereço: https://epilifcire-debug.github.io/Novemares/
