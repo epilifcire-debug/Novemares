@@ -1,0 +1,10 @@
+<body style="margin:0"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';import{MeshoptDecoder}from'three/addons/libs/meshopt_decoder.module.js';
+const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(700,800);document.body.append(r.domElement);
+const s=new T.Scene();s.background=new T.Color(0xdcdcdc);const c=new T.OrthographicCamera(-1,1,1,-1,.01,50);
+const l=new GLTFLoader();l.setMeshoptDecoder(MeshoptDecoder);
+window.pronto=l.loadAsync(new URLSearchParams(location.search).get('m')).then(g=>{const o=g.scene;s.add(o);o.traverse(m=>{if(m.isMesh){m.material=new T.MeshBasicMaterial({map:m.material.map,side:T.DoubleSide})}});
+const b=new T.Box3().setFromObject(o),z=b.getSize(new T.Vector3()),k=b.getCenter(new T.Vector3());window.info={tam:z.toArray()};
+window.foto=(a,zoom=1,dy=0,el=0)=>{const h=z.y*.55/zoom,w=h*700/800;Object.assign(c,{left:-w,right:w,top:h,bottom:-h});c.updateProjectionMatrix();const A=a*Math.PI/180,E=el*Math.PI/180;c.position.set(k.x+Math.sin(A)*Math.cos(E)*10,k.y+dy*z.y+Math.sin(E)*10,k.z+Math.cos(A)*Math.cos(E)*10);c.lookAt(k.x,k.y+dy*z.y,k.z);r.render(s,c);return r.domElement.toDataURL('image/png').slice(22)}});
+</script>
