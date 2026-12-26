@@ -6,14 +6,13 @@ class H(http.server.SimpleHTTPRequestHandler):
     def log_message(s,*a):pass
 S=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(H));threading.Thread(target=S.serve_forever,daemon=True).start()
 with sync_playwright() as p:
-    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);g=b.new_page();g.goto(f'http://127.0.0.1:{S.server_port}/ver.html?m=murilo-v2.glb');g.wait_for_function('window.pronto');g.evaluate('window.pronto')
-    F=[cv2.imdecode(np.frombuffer(base64.b64decode(g.evaluate('a=>foto(a)',a)),np.uint8),1) for a in(90,0,45,270)]
-    P=[cv2.imdecode(np.frombuffer(base64.b64decode(g.evaluate('a=>foto(a[0],1,0,a[1])',[a,-35])),np.uint8),1) for a in(20,70)]
-fundo=np.array([220,220,220])
-def masc(i):return (np.abs(i.astype(int)-fundo).max(2)>6).astype(np.uint8)
+    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']);g=b.new_page();g.goto(f'http://127.0.0.1:{S.server_port}/ver.html?m=murilo-v3.glb');g.wait_for_function('window.pronto');g.evaluate('window.pronto')
+    F=[cv2.imdecode(np.frombuffer(base64.b64decode(g.evaluate('a=>foto(a)',a)),np.uint8),-1) for a in(90,0,45,270)]
+    P=[cv2.imdecode(np.frombuffer(base64.b64decode(g.evaluate('a=>foto(a[0],1,0,a[1])',[a,-35])),np.uint8),-1) for a in(20,70)]
+def masc(i):return (i[...,3]>127).astype(np.uint8)
 A='murilo-%s.png';art=[cv2.imread(A%n) for n in('frente','lado-direita')]
-lab=lambda i:cv2.cvtColor(i.astype(np.float32)/255,cv2.COLOR_BGR2LAB)
-def fundo_art(i):return (np.abs(i.astype(int)-np.array([219,219,219])).max(2)>6)
+lab=lambda i:cv2.cvtColor(i[...,:3].astype(np.float32)/255,cv2.COLOR_BGR2LAB)
+def fundo_art(i):return (np.abs(i.astype(int)-np.array([224,226,227])).max(2)>14)
 ra,rf=lab(art[0])[fundo_art(art[0])],lab(F[0])[masc(F[0])>0]
 # acerta a cor pela arte original: casa a distribuicao de cada canal
 Q=np.linspace(0,100,33);T=[(np.percentile(rf[:,c],Q),np.percentile(ra[:,c],Q)) for c in range(3)]

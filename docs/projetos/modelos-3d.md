@@ -10,7 +10,7 @@ Status: em teste, só o Murilo
 **Murilo**
 - v1, feito por texto (HD v3.5, 60 mil faces, textura 2K): modelo `01a2b06b-a345-7cbe-84b3-44057ff14eed`, exportação GLB `01a2b06d-94a8-7bd2-ae31-bb74b67bba39`. O link vence; pedir outro pela exportação. Ninguém conferiu ainda se ficou parecido.
 - v2, feito pelas quatro vistas da arte (mesmas opções): modelo `01a2b077-768a-7d62-a7c2-dcd7a210859c`, exportação GLB `01a2b078-109b-7316-b6c1-10b82d0b8ba3`. Conferido: rosto, armadura e capa muito parecidos, e a conversão para o pixel do jogo funciona (`arte-gemini/3d/estilo.py`). **Defeito: três pernas**, porque nas vistas de lado ele está andando e na de frente não. O escudo também ficou preso nas costas. Não fazer esqueleto nele; refazer com quatro vistas paradas, sem escudo.
-- v3, das vistas paradas do Gemini (`arte-gemini/murilo-vistas.jpg`; a capa das costas foi pintada por `vistas.py`): modelo `01a2b081-634a-75c4-a506-8ba044698ae8`. Falta conferir.
+- v3, das vistas paradas do Gemini (`arte-gemini/murilo-vistas.jpg`; a capa das costas foi pintada por `vistas.py`): modelo `01a2b081-634a-75c4-a506-8ba044698ae8`. Conferido e aprovado na anatomia (`arte-gemini/3d/murilo-v3.glb`). Com esqueleto: modelo `01a2b084-2a26-7321-9001-c12f982268b9`; movimentos na ordem parado, correr, golpe, dano (tarefas `01a2b085-2af7…`, `2df1…`, `27fa…`, `30e2…`). Espada e escudo ainda não existem em 3D.
 - Vistas da arte original em `arte-gemini/3d/` (feitas por `arte-gemini/vistas.py`).
 
 **Próximos passos:** conferir o v3; Eric aprova; testar uma pose no estilo do jogo; só então esqueleto (~20 créditos) e movimentos (~10 cada: slash, hurt, run, idle).
