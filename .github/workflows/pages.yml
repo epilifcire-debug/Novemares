@@ -1,0 +1,22 @@
+# Publica a pasta site/ no GitHub Pages a cada envio para a main, se as regras do jogo passarem no teste.
+name: Publicar o jogo
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'teste.js', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.pages.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: node teste.js
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - id: pages
+        uses: actions/deploy-pages@v5

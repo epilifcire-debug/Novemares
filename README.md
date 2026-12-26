@@ -22,3 +22,6 @@ by: efcsys, https://www.efcsys.com
 - `site/magias.js`: fogo, raio, vento, água, luz, terra e cura em três tempos (círculo no chão, energia juntando, golpe e rescaldo). `IMP` é a hora do impacto e `DUR` a duração, em segundos.
 - `site/sons.js`: explosão, trovão, rajada, correnteza, sino, rocha e cura sintetizadas por código, sem arquivo de áudio.
 - Conferir quadro a quadro: `python3 testes-tela/shot_magias.py`.
+
+## Publicação
+O GitHub Pages publica `site/` sozinho a cada envio para a `main` (`.github/workflows/pages.yml`). Endereço: https://epilifcire-debug.github.io/Novemares/
