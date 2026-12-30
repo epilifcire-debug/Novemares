@@ -1,4 +1,5 @@
-import numpy as np,subprocess,json,sys
+# Regras da ilha: terra, estradas, objetos, colisao e zonas. Gera site/ilha.js e ilha.bin; a imagem sai do ilha3d.py e do fatias.py.
+import numpy as np,json
 from collections import deque
 W,D,R=76,64,8
 rs=np.random.RandomState(7)
@@ -88,18 +89,11 @@ for n,(x,z) in {**MON,**{k:v for k,v in PES.items()}}.items():
     ok=vis[int(z*4)-5:int(z*4)+7,int(x*4)-5:int(x*4)+6].any();assert ok,('sem caminho',n,x,z)
     assert not bl[int(z*16),int(x*16)],('dentro de algo',n,x,z)
 print('area alcancavel',vis.sum()/16,'quadros; objetos',len(O))
-with open('ilha.bin','wb') as f:
+with open('ilha.bin','wb') as f:                          # o ilha3d.py le daqui
     np.array([W,D,R,len(O)],np.int32).tofile(f)
     for a in(H,costa,de2,praia,flor,dv,alt):a.astype(np.float32).tofile(f)
     np.array(O,np.float32).tofile(f)
-subprocess.run('gcc -O3 -march=native -ffast-math -fopenmp ilha.c -o ilha -lm',shell=True,check=True)
-b=subprocess.run(['./ilha'],capture_output=True,check=True).stdout
-n=W*D*256;rgb=np.frombuffer(b,np.uint8,n*3).reshape(D*P,W*P,3);bz=np.frombuffer(b,np.uint16,n,n*3).reshape(D*P,W*P)
-from PIL import Image
-Image.fromarray(rgb).quantize(240,Image.Quantize.MEDIANCUT,dither=0).save('../site/art/ilha.png',optimize=True)
-Image.fromarray(np.dstack([(bz>>8).astype(np.uint8),(bz&255).astype(np.uint8),bz.astype(np.uint8)*0])).save('../site/art/ilha-dados.png',optimize=True)
-Image.fromarray(rgb).save('/tmp/ilha.png')
 
 # grade de 8 px: 0 bloqueado, 1 estrada/vila, 2 campo, 3 praia, 4 floresta, 5 serra
 g=np.array([[0 if bl[j:j+8,i:i+8].mean()>.35 else int(np.bincount(zona[j:j+8,i:i+8].ravel(),minlength=6)[1:].argmax()+1) for i in range(0,W*P,8)] for j in range(0,D*P,8)])
-open('../site/ilha.js','w').write('// Gerado por art/ilha.py. Nao editar.\nconst ILHA='+json.dumps(dict(w=W*2,h=D*2,grade=''.join(map(str,g.ravel())),pessoas=PES,monstros=MON))+";\nif(typeof module!=='undefined')module.exports=ILHA;\n")
+open('../site/ilha.js','w').write('// Gerado por art/ilha.py. Nao editar.\nconst ILHA='+json.dumps(dict(w=W*2,h=D*2,grade=''.join(map(str,g.ravel())),pessoas=PES,monstros=MON,lampioes=[[round(q[1]*16),round(q[2]*16)]for q in O if q[0]==10]))+";\nif(typeof module!=='undefined')module.exports=ILHA;\n")

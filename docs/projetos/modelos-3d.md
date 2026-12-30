@@ -26,7 +26,7 @@ Status: em uso nas lutas e no mapa
 - Rainha Aurélia: modelada por código em `arte-gemini/3d/rainha.html`, quadros por `povo.py`.
 - Guarda, sentinela e lenhador: `arte-gemini/3d/povo.html` (antes usavam o mesmo desenho antigo do Murilo).
 - Corrida: feita por ossos (`corrida` em `anima.html`), no lugar do movimento pronto do Tripo.
-- Moradores: `art/gente.py` monta `site/art/gente.png` (8 passos x 4 direções). Cada um vai e volta num trajeto reto de cerca de 56 px, com 5 s de pausa no meio (`vagar` em `site/mapa.js`). Com movimento reduzido no aparelho, ficam parados.
+- Moradores (v0.23.0): todos em `3d/povo.html` (tabela `MORA`); `3d/povo.py` monta `gente.webp` e `rostos.webp`. Cada um vai e volta num trajeto reto de cerca de 56 px, com 5 s de pausa no meio (`vagar` em `site/mapa.js`). Com movimento reduzido no aparelho, ficam parados.
 
 ## Lívia e Ravi (v0.18.0)
 O Eric mandou os GLB com as seis poses de cada um (cerca de 50 MB, fora do repositório). `arte-gemini/3d/estatuas.py <nome> <arquivo>` fotografa e separa em `poses/<nome>/`; `corta.py` monta as folhas de luta. Rastro de golpe por herói em `RASTRO` (`site/index.html`).

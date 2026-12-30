@@ -2,12 +2,12 @@
 
 RPG original de fantasia medieval **com visual em 3D**, exploração em mapa e batalha por turnos. Capítulo 1 jogável.
 
-> Desde 30/12/2026 o jogo é 3D: a pixel arte saiu do projeto. As lutas já estão sem pixel, com magias no Effekseer; o mapa da ilha ainda aparece em pixel enquanto a arte é trocada. Plano e situação: `docs/projetos/visual-3d.md`.
+> Desde 30/12/2026 o jogo é 3D: a pixel arte saiu do projeto. Lutas, ilha, vilas e moradores já estão sem pixel; faltam alguns ícones e a letra dos títulos. Plano e situação: `docs/projetos/visual-3d.md`.
 
 - `site/`: o jogo (HTML, CSS e JavaScript, sem etapa de build). Abra com `python3 -m http.server 8123 --directory site`.
 - `site/engine.js`: status, níveis, itens, regras de combate, classes, golpes e monstros. `site/mapa.js`: ilha, moradores e história.
-- `arte-gemini/`: artes originais dos heróis e os scripts que recortam para o jogo (`corta.py`, `monstros.py`; `3d/mapa.py` faz o Murilo do mapa).
-- `art/` e `art2d/`: geradores da ilha, dos cenários e das placas das casas.
+- `arte-gemini/`: artes originais dos heróis e os scripts que recortam para o jogo (`corta.py`, `monstros.py`; `3d/mapa.py` faz o Murilo do mapa e `3d/povo.py`, os moradores).
+- `art/`: a ilha (`ilha.py` faz as regras, `ilha3d.py` fotografa no Blender, `fatias.py` corta) e os cenários de luta. `art2d/`: placas das casas.
 - `docs/projetos/`: planos e revisões.
 - `node teste.js`: equilíbrio, mapa, salvo e encontros. `testes-tela/`: partidas automáticas no tamanho de celular.
 

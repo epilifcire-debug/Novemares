@@ -22,7 +22,7 @@ const CASAS = [
   ['concha','pousada',52,45.2,1], ['concha','ferreiro',59.5,44.6,1], ['concha','joias',59.6,51,1], ['concha','bar',53.4,51,1.05],
   ['samambaia','pousada',9.2,24.5,1], ['samambaia','ferreiro',16.6,24,1], ['samambaia','joias',17.6,30.6,.95], ['samambaia','bar',9.4,30.4,1.05],
   ['cascalho','pousada',56,23,1], ['cascalho','ferreiro',48,27.3,1], ['cascalho','joias',55.6,28.2,1.05], ['cascalho','bar',50.8,31.4,1],
-].map(([vila, casa, x, z, s]) => { const c = { id:'casa-' + vila + '-' + casa, vila, casa, x:Math.round((x - .55 * s) * 16), y:Math.round((z + 1.3 * s + .5) * 16), px:Math.round(x * 16), py:Math.round(z * 16 + 3) }; while (!livre(c.x, c.y)) c.y++; return c; });
+].map(([vila, casa, x, z, s]) => { const c = { id:'casa-' + vila + '-' + casa, vila, casa, s, x:Math.round((x - .55 * s) * 16), y:Math.round((z + 1.3 * s + .5) * 16), px:Math.round(x * 16), py:Math.round(z * 16 + 3) }; while (!livre(c.x, c.y)) c.y++; return c; });
 const portaDe = vila => CASAS.find(c => c.vila === vila && c.casa === 'pousada');
 // Anda e desliza na parede. Devolve se saiu do lugar.
 function andar(p, dx, dy) {
