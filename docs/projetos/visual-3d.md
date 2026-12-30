@@ -6,7 +6,7 @@ O Sete Sinos é um jogo **com visual em 3D**. Não se faz mais arte nova em pixe
 
 **Como:** modelo 3D (Blender primeiro; Tripo para o que não sair bem nele) fotografado em alta e usado como imagem, com câmera fixa. É leve no celular e aproveita mapa, lutas, menus e progresso salvo. *Proposta, a confirmar com o Eric.* Alternativa: mundo 3D ao vivo, com câmera livre, que refaz mapa e lutas e pesa mais.
 
-**Monstros:** os oito comuns são modelados no Blender, com 4 poses. Os cinco chefes usam a arte do Gemini, porque o Eric comparou e o Blender perdeu detalhe (30/12/2026). Folha de 4 poses do Gemini → jogo: `arte-gemini/chefes.py`. A Couraça-mãe já tem as 4 poses; Rei Javali, armadura, dragão e Mordrake esperam as deles.
+**Monstros:** os oito comuns são modelados no Blender, com 4 poses. Os cinco chefes usam a arte do Gemini, porque o Eric comparou e o Blender perdeu detalhe (30/12/2026). Folha de 4 poses do Gemini → jogo: `arte-gemini/chefes.py`. Os cinco têm 4 poses desde a v0.26.0; as vistas de frente, lado e costas ficam em `arte-gemini/chefes/` para uso futuro.
 
 ## Situação da arte
 | Parte | Hoje no jogo | Falta |
@@ -18,7 +18,7 @@ O Sete Sinos é um jogo **com visual em 3D**. Não se faz mais arte nova em pixe
 | Cenários de luta | 960x720, `art/r.c` e `art/post.py` | a praia perdeu o navio encalhado: o gerador antigo dela não foi guardado |
 | Chefes e Mordrake | desenho do Gemini em alta | — |
 | Monstros comuns | modelados no Blender, 4 poses | pronto |
-| Chefes | Gemini; Couraça-mãe com 4 poses | poses do Rei Javali, armadura, dragão e Mordrake |
+| Chefes | Gemini, 4 poses cada | pronto |
 | Ilha, vilas e castelo | foto do Blender a 3 pontos por ponto do jogo | — |
 | Murilo e os 15 moradores no mapa | modelos 3D em alta (`3d/mapa.py`, `3d/povo.py`) | Lívia e Ravi não aparecem no mapa |
 | Letra dos títulos e ícones | Grenze Gotisch e ícones em curva | pronto |
