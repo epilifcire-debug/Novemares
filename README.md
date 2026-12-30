@@ -21,10 +21,13 @@ Base dos primeiros bonecos em pixel art: nb3-pixel-character-craft (arte CC0).
 
 by: efcsys, https://www.efcsys.com
 
+## Capa e abertura (v0.27.0)
+Tudo sai da pasta `video/`: `prepara.py` recorta as artes em alta, `grava.py` grava a abertura e `capa.py` faz `capa.webp` e `logo.webp`. Os cenários `f-*.webp` vêm de `art/r.c` (`./r b 0 9`, `b 1 9`, `b 3 9`) e o sino e os ícones do app de `arte-gemini/blender/sino.py`.
+
 ## Menu e ajustes (v0.23.0)
 Capa com a cena do reino, pausa (botão, Esc ou voltar do Android), Como se joga e Ajustes: música, efeitos, reduzir movimento e texto maior, salvos no aparelho em `sete-sinos-ajustes`. A janela aberta para o tempo da luta. Sair no meio da luta volta ao ponto da ilha onde ela começou. Teste: `testes-tela/shot_menu.py`.
 
-Letras Grenze Gotisch e Barlow Semi Condensed (licença SIL OFL 1.1), guardadas em `site/fontes/` para abrir sem internet.
+Letras Cinzel e Barlow Semi Condensed (licença SIL OFL 1.1), guardadas em `site/fontes/` para abrir sem internet.
 
 ## Magias (v0.22.0)
 - `site/efeitos.js` e `site/fx/`: água, cura e escudo quebrado no Effekseer, com volta automática para a magia por código. Conferir: `python3 testes-tela/shot_effekseer.py`. Diagnóstico no aparelho: abrir com `?diag`.

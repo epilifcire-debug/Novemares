@@ -1,4 +1,4 @@
-# Sino de bronze do menu e da tela de espera. Gera site/art/sino.webp (264x300, fundo transparente).
+# Sino de bronze do menu, da abertura e do icone. Gera site/art/sino.webp (264x300), video/sino.webp (1056x1200) e site/icones/, fundo transparente.
 import bpy
 from math import *
 from mathutils import Vector
@@ -27,6 +27,14 @@ w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;N=w.node_tree.nodes;L=w.no
 def luz(p,e,c,t):l=bpy.data.lights.new('l','AREA');l.energy=e;l.color=c;l.size=t;o=bpy.data.objects.new('l',l);o.location=p;o.rotation_euler=(Vector((0,0,.6))-Vector(p)).to_track_quat('-Z','Y').to_euler();S.collection.objects.link(o)
 luz((-3,-4,4),330,(1,.92,.78),1.6);luz((3.6,1.5,2.5),260,(.6,.7,1),1.2);luz((-3.5,-1,-.5),60,(1,.6,.3),2);luz((1.2,-4,.6),50,(1,.9,.8),.5)
 k=bpy.data.cameras.new('c');k.type='ORTHO';k.ortho_scale=2.3;co=bpy.data.objects.new('c',k);S.collection.objects.link(co);S.camera=co;e=radians(7);co.location=Vector((0,-10*cos(e),10*sin(e)+.635));co.rotation_euler=(pi/2-e,0,0)
-S.render.engine='CYCLES';S.cycles.samples=160;S.cycles.use_denoising=True;S.render.film_transparent=True;S.view_settings.view_transform='Standard';S.render.resolution_x=528;S.render.resolution_y=600;S.render.filepath='/tmp/m3d/sino.png';bpy.ops.render.render(write_still=True)
+S.render.engine='CYCLES';S.cycles.samples=110;S.cycles.use_denoising=True;S.render.film_transparent=True;S.view_settings.view_transform='Standard';S.render.resolution_x=1056;S.render.resolution_y=1200;S.render.filepath='/tmp/m3d/sino.png';bpy.ops.render.render(write_still=True)
 from PIL import Image
-i=Image.open('/tmp/m3d/sino.png');print(i.getbbox());i.resize((264,300),Image.LANCZOS).save('/home/claude/novemares/site/art/sino.webp',quality=90,method=6)
+i=Image.open('/tmp/m3d/sino.png');i.save('/home/claude/novemares/video/sino.webp',quality=92);i.resize((264,300),Image.LANCZOS).save('/home/claude/novemares/site/art/sino.webp',quality=90,method=6)
+# icones: transparente (any) e com fundo (mascara e iPhone)
+def icone(lado,ocupa,fundo=None):
+    c=Image.new('RGBA',(lado*2,lado*2),(0,0,0,0))
+    if fundo:
+        import numpy as np;y,x=np.mgrid[:lado*2,:lado*2]/(lado*2);k=np.clip(1-np.hypot(x-.5,y-.46)*1.5,0,1)[...,None];c=Image.fromarray((np.array([30,12,24])*(1-k)+np.array([150,66,52])*k).astype('uint8')).convert('RGBA')
+    h=int(lado*2*ocupa);b=i.crop(i.getbbox());b=b.resize((b.width*h//b.height,h),Image.LANCZOS);c.alpha_composite(b,(lado-b.width//2,lado-h//2));return c.resize((lado,lado),Image.LANCZOS)
+P='/home/claude/novemares/site/icones/'
+icone(512,.94).save(P+'512.png',optimize=True);icone(192,.94).save(P+'192.png',optimize=True);icone(512,.58,1).convert('RGB').save(P+'mascara.png',optimize=True);icone(180,.72,1).convert('RGB').save(P+'apple.png',optimize=True)

@@ -21,7 +21,7 @@ O Sete Sinos é um jogo **com visual em 3D**. Não se faz mais arte nova em pixe
 | Chefes | Gemini, 4 poses cada | pronto |
 | Ilha, vilas e castelo | foto do Blender a 3 pontos por ponto do jogo | — |
 | Murilo e os 15 moradores no mapa | modelos 3D em alta (`3d/mapa.py`, `3d/povo.py`) | Lívia e Ravi não aparecem no mapa |
-| Letra dos títulos e ícones | Grenze Gotisch e ícones em curva | pronto |
+| Capa, abertura, ícone do app, letra e ícones | ilustração e vídeo em alta, sino 3D, Cinzel (v0.27.0) | pronto |
 
 A última versão toda em pixel é a v0.20.0, commit `4ab98f7`.
 
