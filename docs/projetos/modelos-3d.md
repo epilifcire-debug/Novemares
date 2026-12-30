@@ -1,5 +1,7 @@
 # Modelos 3D (Tripo) como boneco de pose
-Status: em teste, só o Murilo
+Status: em uso nas lutas e no mapa
+
+> **Mudou em 30/12/2026:** o visual do jogo agora é 3D (`visual-3d.md`). A conversão para pixel descrita aqui é histórico.
 
 **Objetivo:** gerar o personagem em 3D, animar e fotografar os quadros em 2D no estilo do jogo. O 3D não entra na tela do jogo. Inimigos continuam desenho 2D, sem cara de 3D.
 

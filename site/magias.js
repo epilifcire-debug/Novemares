@@ -97,5 +97,6 @@ const MAGIA = (() => {
     luz(L, '#2f9cff', fr - d * 44, y - A * .5, 86, .4 * A / 76); luz(L, '#ffffff', cx, cy - rr, 26, .45 * A / 76); }
   return { IMP, DUR, COR, brilho, desenha(m, B, L, t) { const v = t - IMP[m.k], a = lim(t / .15) * lim((DUR[m.k] - .25 - t) / .35);
     m.alvos.forEach((q, n) => runas(L, COR[m.k], q.x, q.y, (m.k === 'cura' ? 28 : 40) * q.e, t, m.k === 'cura' ? a * .6 : a)); if (m.k === 'agua') onda(B, L, t, m);
+    if (m.efk && m.k === 'agua' && v >= 0) return; // o golpe vem do Effekseer
     m.alvos.forEach((q, n) => { B.save(); L.save(); F[m.k](B, L, t, v, q, n, m.dir); B.restore(); L.restore(); }); } };
 })();

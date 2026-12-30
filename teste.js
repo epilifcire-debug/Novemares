@@ -80,6 +80,7 @@ for(const z of[2,3,4,5]){const c=G.ZONAS[z].chance;let t=0;for(let i=0;i<4000;i+
   assert.deepStrictEqual([...new Set([...html.matchAll(/\?v=([\d.]+)/g)].map(m => m[1]))], [V], 'versões diferentes no index');
   assert.strictEqual(/const V = '([\d.]+)'/.exec(sw)[1], V, 'sw.js com outra versão');
   assert.deepStrictEqual(JSON.parse(/const ARTE = (\[.*?\]);/.exec(sw)[1]), fs.readdirSync(v + 'art').sort(), 'sw.js com lista de artes antiga');
+  assert.deepStrictEqual(JSON.parse(/const FX = (\[.*?\]);/.exec(sw)[1]), fs.readdirSync(v + 'fx', { recursive:true }).filter(f => fs.statSync(v + 'fx/' + f).isFile() && !f.startsWith('LICENCA')).map(f => f.replaceAll('\\', '/')).sort(), 'sw.js com lista de efeitos antiga');
   JSON.parse(fs.readFileSync(v + 'manifest.webmanifest')).icons.forEach(i => assert(fs.existsSync(v + i.src)));
   console.log('app ok', V); }
 // magias.js e sons.js: sem erro de escrita, cada som inteiro, audível e sem estourar
