@@ -6,7 +6,7 @@ import numpy as np
 from math import *
 from mathutils import Matrix,Vector
 NOME=sys.argv[1];POSES=[int(sys.argv[2])] if len(sys.argv)>2 and sys.argv[2]!='-' else range(4);PT=int(sys.argv[3]) if len(sys.argv)>3 else 3
-TAM=dict(slime=(112,80,32),goblin=(124,126,38),lagarto=(168,80,30),caramujo=(164,96,28),caranguejo=(128,88,50),esqueleto=(150,116,42),arqueiro=(148,108,42),javali=(140,100,34),javalirei=(184,136,34))   # largura, altura, giro
+TAM=dict(slime=(112,80,32),goblin=(124,126,38),lagarto=(168,80,30),caramujo=(164,96,28),caranguejo=(128,88,50),esqueleto=(150,116,42),arqueiro=(148,108,42),javali=(140,100,34),javalirei=(184,136,34),couraca=(244,188,40))   # largura, altura, giro
 R=random.Random(3);G={};M=Matrix.Identity(4)
 lin=lambda c:tuple(v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in c)
 hexa=lambda h:lin(tuple(int(h[i:i+2],16)/255 for i in(1,3,5)))
@@ -249,23 +249,104 @@ def javali_rei(p):
     if p==3:M=M@Matrix.Translation((0,0,.50))@Matrix.Rotation(radians(-78),4,'X')
     javali(p,True)
 
+def couraca(p):   # Couraca-mae, pelas vistas de arte-gemini/chefes/couraca-vistas.jpg
+    global M;az,qt='azul','quitina'
+    zc=[1.62,1.50,1.80,1.02][p];inc=[0,-7,24,-4][p];Mb=Matrix.Translation((0,0,zc))@Matrix.Rotation(radians(inc),4,'Y');M=Mb
+    # casco: placas em camadas, cada uma passa por cima da de baixo, com a beira recortada
+    def beira(a,T):   # recorte da beira de cada placa; a grade segue o recorte, para a quina sair limpa
+        c=int(T);w=T-c;h=lambda k:.34*(1-abs(((a/(2*pi)*(5+k)+.5*(k%2))%1)*2-1))*(k<4);return h(c)*(1-w)+h(c+1)*w
+    def sobre(a,T):
+        T=min(T,3.999);c=int(T);f=T-c;v=min(1,max(0,(T-beira(a,T)*min(1,T))/4+.0));q=v*1.52;R1=sin(q)**.92;x,y,z=-1.42*cos(a)*R1,1.40*sin(a)*R1,1.34*cos(q)
+        n=Vector((x/2,y/2,z*.95+.02)).normalized();o=Vector((x,y,z-.20*x))+n*(.15*f**1.6*min(1,T))+Vector((-cos(a),sin(a),-.35))*.16*v**9
+        return o+Vector((0,0,max(0,1-abs(sin(a))*3)*.10*sin(v*pi))),n
+    def casco(a,v):T=v*4;T+=beira(a,T);return sobre(a,T)
+    A_,V_=360,128;Ts=[j/32+(1e-4 if j%32==0 else 0)-0 for j in range(V_)];Ts=sorted(Ts+[k-1e-4 for k in(1,2,3,4)]);V=[sobre(2*pi*i/A_,T)[0] for T in Ts for i in range(A_)];poe('casca',V,[(j*A_+i,j*A_+(i+1)%A_,j*A_+A_+(i+1)%A_,j*A_+A_+i) for j in range(len(Ts)-1) for i in range(A_)])
+    def espinho(a,v,c,r,sai=None):
+        o,n=casco(a,v);d=Vector(sai) if sai else n;tubo('casca2',[o-n*.05,o+n*.05],[r*1.35,r*1.05],12);tubo(qt,[o,o+d*c*.5+Vector((0,0,.02)),o+d*c+Vector((0,0,c*.12))],[r,r*.6,.012],10)
+    def craca(o,n,r):
+        n=n.normalized();tubo('craca',[o-n*r*.4,o+n*r*.35,o+n*r*.75],[r*1.05,r*.85,r*.55],14);w=n.cross(Vector((.3,.2,1))).normalized();z_=n.cross(w)
+        for i in range(8):b=(w*cos(i*pi/4)+z_*sin(i*pi/4));tubo('craca',[o+b*r*1.05-n*r*.3,o+b*r*.62+n*r*.78],[r*.24,r*.13],6)
+        bola('preto',o+n*r*.98,r*.40,n=2)
+    for i in range(22):   # espinhos da beira
+        a=2*pi*(i+.5)/22;o,n=casco(a,.985)
+        if abs(cos(a)+1)>.02 or 1:d=Vector((-cos(a),sin(a),-.18)).normalized();c=.30+.10*(i%2)+(.22 if cos(a)<-.95 else 0);tubo('casca2',[o-d*.14,o+d*.05],[.14,.11],10,.6,(0,0,1));tubo(qt,[o-d*.02,o+d*c*.55+Vector((0,0,-.01)),o+d*c+Vector((0,0,.05))],[.105,.06,.012],10,.7,(0,0,1))
+    for a,v,c,r in((-1.05,.52,.38,.12),(-1.75,.80,.42,.13),(-2.35,.62,.44,.14),(1.0,.52,.42,.12),(1.55,.62,.42,.13),(2.3,.6,.4,.13),(-2.75,.82,.36,.12),(-.62,.30,.20,.07),(.5,.36,.2,.07),(-1.9,.42,.2,.08),(3.0,.45,.3,.1)):espinho(a,v,c,r)
+    for i in range(34):a=R.uniform(-3.1,.9);v=R.uniform(.25,.95);o,n=casco(a,v);r=R.uniform(.022,.045);cone(qt,o,o+n*r*2.2,r,6)
+    for a,v,r in((-1.28,.60,.135),(-1.44,.70,.12),(-1.12,.70,.115),(-1.30,.77,.10),(-1.56,.58,.10),(-1.10,.57,.085),(-2.05,.80,.12),(-1.95,.92,.07),(.75,.55,.12),(.90,.66,.10),(.60,.67,.10)):o,n=casco(a,v);craca(o,n,r)
+    o,n=casco(-2.0,.40)   # coral
+    for d,c in(((.10,-.10,1),.62),((.42,-.1,.8),.50),((-.30,-.15,.8),.42),((.25,-.4,.75),.38)):
+        d=Vector(d).normalized();q=o+d*c;tubo('craca',[o-n*.08,o+d*c*.5+Vector((.03,0,0)),q],[.11,.075,.055],10)
+        for u in((.5,0,.7),(-.45,.1,.75)):u=Vector(u).normalized();tubo('craca',[q-d*c*.35,q-d*c*.2+u*.17],[.055,.04],8)
+    # barriga em placas
+    bola('ventre',(.08,0,-.12),(1.18,1.16,.40));bola('ventre',(.05,0,-.36),(1.0,.92,.42));bola('junta',(-.70,0,-.10),(.52,.92,.26))
+    # testa, chifre e rosto
+    F=Vector((-1.38,0,.02));bola(az,F+Vector((.16,0,.20)),(.42,.62,.24));bola(az,F+Vector((-.10,0,.17)),(.26,.24,.16))
+    for s in(-1,1):tubo(az,[F+Vector((-.24,s*.03,.06)),F+Vector((-.20,s*.28,.17)),F+Vector((-.04,s*.60,.36)),F+Vector((.12,s*.84,.52))],[.10,.115,.10,.03],12);[tubo(qt,[F+Vector((-.16+.10*k,s*(.34+.17*k),.24+.12*k)),F+Vector((-.22+.10*k,s*(.38+.19*k),.44+.13*k))],[.05,.01],8) for k in(0,1)]
+    tubo(az,[F+Vector((.10,0,.22)),F+Vector((-.22,0,.44)),F+Vector((-.40,0,.72))],[.26,.215,.165],14);tubo(qt,[F+Vector((-.30,0,.58)),F+Vector((-.47,0,.92)),F+Vector((-.50,0,1.24)),F+Vector((-.42,0,1.56))],[.172,.125,.075,.012],14)
+    bola('junta',F+Vector((.06,0,-.12)),(.24,.50,.26));boca=[.10,.17,.17,.06][p];bola('preto',F+Vector((-.12,0,-.28)),(.13,.15,boca+.04))
+    for s in(-1,1):
+        for y,z,r in((.36,.03,.105),(.215,-.075,.078),(.40,-.10,.052)):
+            o=F+Vector((-.17+.10*(y>.3),s*y,z));bola('junta',o+Vector((.05,0,0)),r*1.38)
+            if p<3:bola('brasa',o+Vector((-.045,0,0)),(r*.8,r*1.12,r*.8),(s*-24,0,0));bola('brilho',o+Vector((-.045-r*.72,-.02,r*.32)),r*.15,n=2)
+            else:fecha('preto',o+Vector((-.03,0,0)),r*1.1,-1)
+        for y,c in((.06,.24),(.16,.32)):o=F+Vector((-.20,s*y,-.13));tubo(qt,[o,o+Vector((-.09,s*.04,-c*.5)),o+Vector((-.02,-s*.04,-c-boca*.3))],[.062,.048,.008],10)
+        tubo(az,[F+Vector((-.05,s*.34,-.16)),F+Vector((-.24,s*.42,-.24)),F+Vector((-.30,s*.40,-.46))],[.10,.09,.07],10);tubo(qt,[F+Vector((-.30,s*.40,-.44)),F+Vector((-.33,s*.36,-.62)),F+Vector((-.25,s*.29,-.80))],[.072,.045,.008],10)
+    M=Matrix.Identity(4);ponto=lambda q:Mb@Vector(q)
+    # patas
+    for s in(-1,1):
+        for i in range(4):
+            g_=radians((38,72,104,138)[i]);d=Vector((-cos(g_),s*sin(g_),0));a=ponto(d*.80+Vector((.12,0,-.34)));L=[1.72,1.72,1.66,1.95][p];b=Vector((d.x*L+.18,d.y*L,.03))
+            if p==1 and i==0:b+=Vector((-.12,0,.0))
+            if p==2 and i==0:b=ponto(d*1.62+Vector((.1,0,-.80)))
+            alto=[1.18,1.02,1.12,.50][p];k=a.lerp(b,.50);k.z=max(a.z*.5+alto*.55,b.z+.34) if p<3 else .52
+            if p==2 and i==0:k=a.lerp(b,.5)+Vector((-.05,s*.12,.30))
+            m2=k.lerp(b,.52)+Vector((d.x*.10,d.y*.10,.06));tubo('junta',[a,a.lerp(k,.35)],[.15,.12],10);tubo(az,[a.lerp(k,.15),a.lerp(k,.6),k],[.10,.15,.205],12);bola('junta',k,.13);tubo(az,[k.lerp(m2,.10),k.lerp(m2,.55),m2],[.105,.13,.165],12);bola('junta',m2,.105);c3=m2.lerp(b,.42);tubo(az,[m2.lerp(b,.05),c3],[.10,.125],10);tubo(qt,[c3,m2.lerp(b,.72)+d*.03,b],[.098,.065,.01],10)
+            for P0,P1 in((a,k),(k,m2),(m2,b)):
+                for w in(.35,.62,.85):
+                    if P1 is b and w>.5:continue
+                    o=P0.lerp(P1,w);cone(qt,o+Vector((0,0,.07))+d*.09,o+Vector((0,0,.13))+d*.24,.04,6)
+    # bracos e pincas
+    B={0:[((-1.78,-1.12,1.12),(-.62,.06,-.72),(-.70,.10,.62),.26,.92),((-1.72,1.22,1.18),(-.45,.05,-.80),(-.8,0,.45),.22,.88)],
+       1:[((-1.92,-1.00,2.02),(-.80,.10,.62),(-.50,.0,.86),.40,1.05),((-2.05,.98,1.12),(-.95,-.10,-.10),(-.1,0,1),.22,.95)],
+       2:[((-1.02,-1.72,2.08),(-.22,-.18,.95),(-.95,.10,-.2),.30,1.0),((-1.02,1.72,2.14),(-.30,.16,.94),(-.95,.1,-.25),.30,.95)],
+       3:[((-1.62,-1.06,.50),(-.90,.16,-.10),(-.10,.0,1),.03,1.0),((-1.50,1.30,.50),(-.85,.22,-.12),(-.1,0,1),.03,.95)]}[p]
+    for (m,d,u,ab,T),s in zip(B,(-1,1)):
+        m=Vector(m);d=Vector(d).normalized();u=Vector(u);u=(u-d*u.dot(d)).normalized();n=d.cross(u).normalized();n=n if n.y*s>0 else -n;o=ponto((-.92,s*.80,-.02));c=o.lerp(m,.52)+Vector((.04,s*.22,.10))
+        tubo('junta',[o,o.lerp(c,.4)],[.25,.22],12);tubo(az,[o.lerp(c,.25),o.lerp(c,.65),c],[.17,.25,.31],14);bola('junta',c.lerp(m,.12),.21);tubo(az,[c.lerp(m,.15),c.lerp(m,.75)],[.17,.29],14);bola('junta',m,.24*T);cone(qt,c+Vector((0,s*.12,.14)),c+Vector((.02,s*.26,.52)),.10)
+        q=lambda x,y,z=0:m+(d*x+u*y+n*z)*T
+        tubo(az,[q(.08,0),q(.34,.03),q(.72,.02),q(.92,0)],[.24*T,.42*T,.46*T,.40*T],18,.66,n);[bola('junta',q(.90,y),.21*T) for y in(.25,-.25)]
+        for i in range(9):x=.30+.60*(i%5)/4;y=(-.26,.24)[i%2]*(1-.2*(i%3));cone(qt,q(x,y,.27),q(x+.03,y*1.25,.42),.05*T,7)
+        for i,x in enumerate((.16,.42,.70)):tubo('casca2',[q(x,.36),q(x,.46)],[.11*T,.09*T],10);tubo(qt,[q(x,.40),q(x-.03,.62),q(x-.02,.80-.08*i)],[.085*T,.05*T,.01],8);tubo(qt,[q(x+.05,-.38),q(x+.02,-.62)],[.07*T,.01],8)
+        for x,y,r in((.48,.06,.105),(.63,.13,.085),(.60,-.07,.095),(.45,-.12,.07)):craca(q(x,y,.31),n,r*T)
+        tubo(az,[q(.84,.24),q(1.06,.37+ab),q(1.36,.40+ab)],[.15*T,.225*T,.195*T],14,.8,n);tubo(qt,[q(1.28,.41+ab),q(1.62,.31+ab*.95),q(1.92,.04+ab*.75)],[.20*T,.135*T,.012],14,.8,n)
+        tubo(az,[q(.82,-.24),q(1.0,-.35-ab*.4),q(1.26,-.38-ab*.5)],[.13*T,.19*T,.165*T],14,.8,n);tubo(qt,[q(1.20,-.39-ab*.5),q(1.48,-.31-ab*.48),q(1.74,-.08-ab*.35)],[.172*T,.115*T,.012],14,.8,n)
+        for i in range(5):x=1.08+.15*i;cone(qt,q(x,.24+ab-.035*i),q(x+.02,.08+ab*.93-.03*i),.062*T,7);cone(qt,q(x-.06,-.20-ab*.47+.03*i),q(x-.02,-.07-ab*.42+.025*i),.05*T,7)
+
 # cor, cor da mancha, aspereza, metal, quanto fundir as partes (0 = nao funde), brilho proprio
 MAT=dict(gosma=('#2fd6cf','#16a3c4',.12,0,.035,0),bolha=('#b8fbff','#8feaff',.05,0,0,.25),verde=('#6cb53a','#4f9130',.52,0,.022,0),rosa=('#c98a5c','#a8683f',.6,0,0,0),escama=('#6f9a3c','#4e7a2f',.48,0,.022,0),escama2=('#3f6627','#35571f',.5,0,0,0),barriga=('#d6cf8e','#b9ad6a',.6,0,.022,0),barriga2=('#f6d79e','#e0b878',.5,0,.022,0),pelo=('#a06c42','#5c3822',.8,0,.024,0),crina=('#4a2c1c','#2f1a12',.8,0,0,0),focinho=('#d98a78','#b8685a',.4,0,.018,0),crista=('#c8622c','#9a4420',.5,0,0,0),
  lesma=('#a3ae45','#7d8a34',.28,0,.022,0),talo=('#c3bd58','#a39c40',.35,0,.012,0),concha=('#d98a45','#b0602c',.33,0,0,0),concha2=('#8a4222','#6d3019',.4,0,0,0),acido=('#b4f03c','#8fd22a',.1,0,.015,.7),casco=('#ee7f2c','#cc5a1e',.30,0,.022,0),casco2=('#fbb163','#f0a050',.4,0,0,0),osso=('#e9dcb8','#bfa877',.55,0,0,0),
  couro=('#7a4526','#552d18',.7,0,.016,0),corda=('#c9a56a','#9c7a45',.8,0,0,0),madeira=('#8a5a33','#5f3a20',.7,0,0,0),madeira2=('#4c2d19','#3c2212',.75,0,0,0),metal=('#8c929c','#5d626c',.35,.8,0,0),aco=('#c3cad6','#8d96a6',.28,.75,0,0),aco2=('#7d8696','#59606e',.35,.75,0,0),ouro=('#e2a93a','#b57d22',.3,.7,0,0),
- capa=('#b3202c','#7c121e',.75,0,0,0),capuz=('#3f8a45','#2a6433',.8,0,0,0),pena=('#e8e2d2','#c9bfa8',.8,0,0,0),branco=('#ffffff','#e8f2f8',.12,0,0,.12),amarelo=('#ffe27a','#ffc94a',.12,0,0,.15),preto=('#0d0a12','#0d0a12',.15,0,0,0),brilho=('#ffffff','#ffffff',.1,0,0,2),escuro=('#241626','#241626',.6,0,0,0),boca=('#5a1420','#3d0c18',.35,0,0,0),lingua=('#e0566a','#c23f55',.3,0,0,0),dente=('#fff8e6','#eee0be',.25,0,0,.05),unha=('#e8dcb4','#c4b283',.4,0,0,0),rubi=('#e0203c','#b01028',.08,0,0,.6),rubro=('#ff3420','#ff3420',.2,0,0,6))
+ capa=('#b3202c','#7c121e',.75,0,0,0),capuz=('#3f8a45','#2a6433',.8,0,0,0),pena=('#e8e2d2','#c9bfa8',.8,0,0,0),branco=('#ffffff','#e8f2f8',.12,0,0,.12),amarelo=('#ffe27a','#ffc94a',.12,0,0,.15),preto=('#0d0a12','#0d0a12',.15,0,0,0),brilho=('#ffffff','#ffffff',.1,0,0,2),escuro=('#241626','#241626',.6,0,0,0),boca=('#5a1420','#3d0c18',.35,0,0,0),lingua=('#e0566a','#c23f55',.3,0,0,0),dente=('#fff8e6','#eee0be',.25,0,0,.05),unha=('#e8dcb4','#c4b283',.4,0,0,0),azul=('#4b8a90','#1b3e4b',.58,0,.020,0),casca=('#4b8a90','#1b3e4b',.6,0,0,0),casca2=('#4b8a90','#1b3e4b',.58,0,0,0),quitina=('#b8a67e','#75634a',.42,0,0,0),craca=('#a39473','#665a48',.75,0,0,0),ventre=('#8f835f','#574e39',.55,0,.03,0),junta=('#5a3a34','#38211f',.6,0,0,0),brasa=('#ff9a22','#ff6208',.2,0,0,1.1),rubi=('#e0203c','#b01028',.08,0,0,.6),rubro=('#ff3420','#ff3420',.2,0,0,6))
 def material(k):
     c1,c2,asp,met,_,luz=MAT[k];m=bpy.data.materials.new(k);m.use_nodes=True;n=m.node_tree.nodes;L=m.node_tree.links;b=next(x for x in n if x.type=='BSDF_PRINCIPLED')
     ns=n.new('ShaderNodeTexNoise');ns.inputs['Scale'].default_value=3.2;ns.inputs['Detail'].default_value=4;rp=n.new('ShaderNodeValToRGB');rp.color_ramp.elements[0].position=.38;rp.color_ramp.elements[1].position=.66;rp.color_ramp.elements[0].color=(*hexa(c2),1);rp.color_ramp.elements[1].color=(*hexa(c1),1);L.new(ns.outputs[0],rp.inputs[0])
     ao=n.new('ShaderNodeAmbientOcclusion');ao.inputs['Distance'].default_value=.35;ao.samples=6;mx=n.new('ShaderNodeMix');mx.data_type='RGBA';mx.blend_type='MULTIPLY';mx.inputs[0].default_value=.75;r2=n.new('ShaderNodeValToRGB');r2.color_ramp.elements[0].color=(.16,.12,.26,1);r2.color_ramp.elements[1].position=.8;L.new(ao.outputs['AO'],r2.inputs[0]);cores=[i for i in mx.inputs if i.type=='RGBA'];L.new(rp.outputs[0],cores[0]);L.new(r2.outputs[0],cores[1]);L.new(next(o for o in mx.outputs if o.type=='RGBA'),b.inputs['Base Color'])
+    if k in('azul','casca','casca2','ventre','quitina','craca'):
+        cor=b.inputs['Base Color'].links[0].from_socket;geo=n.new('ShaderNodeNewGeometry');pt=n.new('ShaderNodeValToRGB');e=pt.color_ramp.elements;e[0].position=.44;e[0].color=(.30,.30,.36,1);e[1].position=.50;e[1].color=(1,1,1,1);L.new(geo.outputs['Pointiness'],pt.inputs[0])
+        def mistura(tipo,a_,b_,f=1):q=n.new('ShaderNodeMix');q.data_type='RGBA';q.blend_type=tipo;q.inputs[0].default_value=f;c_=[i for i in q.inputs if i.type=='RGBA'];L.new(a_,c_[0]);(L.new(b_,c_[1]) if hasattr(b_,'links') else setattr(c_[1],'default_value',b_));return q,next(o for o in q.outputs if o.type=='RGBA')
+        _,cor=mistura('MULTIPLY',cor,pt.outputs[0]);bd=n.new('ShaderNodeValToRGB');e=bd.color_ramp.elements;e[0].position=.515;e[1].position=.58;e[0].color=(0,0,0,1);e[1].color=(.8,.8,.8,1);L.new(geo.outputs['Pointiness'],bd.inputs[0]);q,cor=mistura('MIX',cor,(*hexa('#a9a684' if k!='quitina' else '#d9caa0'),1));L.new(bd.outputs[0],q.inputs[0]);L.new(cor,b.inputs['Base Color'])
+    if k in('azul','casca','casca2'):
+        b.inputs['Specular IOR Level'].default_value=.28;rp.color_ramp.elements[0].position=.36;rp.color_ramp.elements[1].position=.70;x_=rp.color_ramp.elements.new(.52);x_.color=(*hexa('#2c5f6c'),1)
+        tg=n.new('ShaderNodeTexVoronoi');tg.inputs['Scale'].default_value=9;pr=n.new('ShaderNodeValToRGB');e=pr.color_ramp.elements;e[0].position=.10;e[0].color=(.55,.55,.55,1);e[1].position=.17;e[1].color=(0,0,0,1);L.new(tg.outputs[0],pr.inputs[0]);q,cor=mistura('MIX',cor,(*hexa('#7fa79c'),1));L.new(pr.outputs[0],q.inputs[0]);L.new(cor,b.inputs['Base Color'])
     b.inputs['Roughness'].default_value=asp;b.inputs['Metallic'].default_value=met
     if luz:b.inputs['Emission Color'].default_value=(*hexa(c1),1);b.inputs['Emission Strength'].default_value=luz
     if k in('gosma','verde','lesma','barriga','acido','casco'):b.inputs['Subsurface Weight'].default_value=.6 if k=='gosma' else .25;b.inputs['Subsurface Radius'].default_value=(.10,.18,.22) if k=='gosma' else (.12,.08,.05);b.inputs['Coat Weight'].default_value=.6 if k in('gosma','lesma','casco') else 0;b.inputs['Coat Roughness'].default_value=.08
     if asp>.25 and k not in('dente','boca'):n2=n.new('ShaderNodeTexNoise');n2.inputs['Scale'].default_value=16 if k in('madeira','escama') else 9;n2.inputs['Detail'].default_value=3
-    if asp>.25 and k in('escama','barriga','casco'):n2=n.new('ShaderNodeTexVoronoi');n2.inputs['Scale'].default_value=17
+    if asp>.25 and k in('escama','barriga','casco','ventre'):n2=n.new('ShaderNodeTexVoronoi');n2.inputs['Scale'].default_value=17 if k!='ventre' else 3.4
+    if k in('azul','casca','casca2','quitina'):b.inputs['Coat Weight'].default_value=0;ns.inputs['Scale'].default_value=5.5;ns.inputs['Detail'].default_value=9;n2.inputs['Scale'].default_value=7;n2.inputs['Detail'].default_value=8
     if k=='pelo':   # fios: ruido esticado no sentido do corpo
         tc=n.new('ShaderNodeTexCoord');mp=n.new('ShaderNodeMapping');mp.inputs['Scale'].default_value=(1.3,7,7);mp.inputs['Rotation'].default_value=(0,.5,0);L.new(tc.outputs['Object'],mp.inputs[0]);L.new(mp.outputs[0],n2.inputs[0]);n2.inputs['Scale'].default_value=5;L.new(mp.outputs[0],ns.inputs[0]);ns.inputs['Scale'].default_value=2.6
-    if asp>.25 and k not in('dente','boca'):bp=n.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.8 if k=='pelo' else .35;bp.inputs['Distance'].default_value=.06 if k in('escama','pelo') else .03;L.new(n2.outputs[0],bp.inputs['Height']);L.new(bp.outputs[0],b.inputs['Normal'])
+    if asp>.25 and k not in('dente','boca'):bp=n.new('ShaderNodeBump');bp.inputs['Strength'].default_value=.8 if k in('pelo','azul','casca') else .35;bp.inputs['Distance'].default_value=.06 if k in('escama','pelo','ventre','azul','casca') else .03;L.new(n2.outputs[0],bp.inputs['Height']);L.new(bp.outputs[0],b.inputs['Normal'])
     return m
 def cena(p):
     global G,M;G={};M=Matrix.Identity(4);R.seed(3);bpy.ops.wm.read_factory_settings(use_empty=True);S=bpy.context.scene;globals()[NOME](p);W,H,giro=TAM[NOME];raiz=bpy.data.objects.new('raiz',None);S.collection.objects.link(raiz);X=[]
@@ -273,6 +354,7 @@ def cena(p):
         me=bpy.data.meshes.new(g);me.from_pydata(v,[],f);me.validate();me.materials.append(material(g));o=bpy.data.objects.new(g,me);S.collection.objects.link(o);o.parent=raiz
         if MAT[g][4]:q=o.modifiers.new('r','REMESH');q.mode='VOXEL';q.voxel_size=MAT[g][4];q.use_smooth_shade=True;s=o.modifiers.new('s','SMOOTH');s.iterations=9;s.factor=.6
         elif g=='capa':me.shade_smooth();q=o.modifiers.new('e','SOLIDIFY');q.thickness=.025
+        elif g=='casca':me.shade_smooth();q=o.modifiers.new('e','SOLIDIFY');q.thickness=.07
         elif g=='capuz':me.shade_smooth();q=o.modifiers.new('e','SOLIDIFY');q.thickness=.05
         elif g!='fio':me.shade_smooth()
         X+=[c.x for c in v]
