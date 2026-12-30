@@ -95,7 +95,31 @@ const MAGIA = (() => {
       return b < 2.5 ? AGUA[0] : b < 5.5 ? AGUA[1] : r > .68 ? AGUA[1] : r > .6 ? AGUA[2] : b < 20 ? AGUA[3] : b < 46 ? AGUA[4] : AGUA[5]; });
     for (let i = 0; i < 40; i++) { const u = (t * 2.2 + rn(i)) % 1, g = rn(i, 1); pt(B, i % 3 ? '#a8e4ff' : '#ffffff', cx + d * (g * 44 * u + 8), cy - rr * .8 - 18 * u + 60 * u * u + (rn(i, 2) - .5) * 26, 1 + i % 3, 1 - u); }
     luz(L, '#2f9cff', fr - d * 44, y - A * .5, 86, .4 * A / 76); luz(L, '#ffffff', cx, cy - rr, 26, .45 * A / 76); }
-  return { IMP, DUR, COR, brilho, desenha(m, B, L, t) { const v = t - IMP[m.k], a = lim(t / .15) * lim((DUR[m.k] - .25 - t) / .35);
+  // jato: abre um circulo acima da cabeca de quem lanca, virado para o alvo, e o feixe de agua sai de dentro dele
+  function jato(B, L, t, { origem:O, alvos:[{ x, y, h, e }] }) {
+    const ty = y - h * .42, ang = Math.atan2(ty - O.y, x - O.x), D = Math.hypot(ty - O.y, x - O.x), c = COR.agua, R = 27 * sai(lim(t / .32)) * lim((1.72 - t) / .22), v = t - IMP.agua;
+    const cheg = sai(lim((t - .46) / .16)), some = lim((t - 1.26) / .24), w = 12 * lim((t - .46) / .1) * (1 - some) * (1 + .07 * sin(t * 47)), roda = p => { p.save(); p.translate(O.x, O.y); p.rotate(ang); };
+    if (w > .3) { roda(B); const x1 = D * cheg; B.lineJoin = 'round';
+      for (const [cor, l] of [['#0f3a86', 1.18], ['#1f6cc6', 1], ['#3a9ae6', .76], ['#8fdcff', .46], ['#ffffff', .2]]) { B.fillStyle = cor; B.beginPath();
+        for (const s of [-1, 1]) for (let i = 0; i <= 26; i++) { const u = s < 0 ? i / 26 : 1 - i / 26, X = u * x1, q = w * l * (.55 + .45 * lim(X / 34)) * (1 + .13 * sin(X * .15 - t * 52 + s) + .09 * sin(X * .31 - t * 71 + l * 9)); B.lineTo(X, s * q); }
+        B.fill(); }
+      B.lineCap = 'round'; for (let i = 0; i < 16; i++) { const u = (t * 3.4 + rn(i)) % 1, X = u * x1, Y = (rn(i, 2) - .5) * w * 1.5; B.globalAlpha = .75; B.strokeStyle = i % 3 ? '#d8f5ff' : '#ffffff'; B.lineWidth = 1 + i % 2 * .6; B.beginPath(); B.moveTo(X, Y); B.lineTo(Math.min(x1, X + 12 + rn(i, 4) * 16), Y); B.stroke(); }
+      for (const f of [0, Math.PI]) { B.strokeStyle = '#b9ecff'; B.lineWidth = 2.2; B.globalAlpha = .85; B.beginPath(); let on = false; for (let i = 0; i <= 60; i++) { const X = i / 60 * x1, a = X * .085 - t * 24 + f; if (cos(a) < -.15) { on = false; continue; } const Y = sin(a) * w * 1.42 * lim(X / 26); on ? B.lineTo(X, Y) : B.moveTo(X, Y); on = true; } B.stroke(); }
+      B.globalAlpha = 1; for (let i = 0; i < 26; i++) { const u = (t * 2.3 + rn(i, 6)) % 1, X = u * x1, s = i % 2 ? 1 : -1; pt(B, i % 3 ? '#a8e4ff' : '#ffffff', X, s * w * (1.1 + .9 * ((u * 5 + rn(i)) % 1)), 1 + i % 2, .9); }
+      B.restore(); roda(L); for (let i = 0; i <= 5; i++) luz(L, '#2f9cff', x1 * i / 5, 0, w * 2.7, .32); L.restore(); }
+    // circulo: aneis, estrela e runas girando, com a agua se juntando antes do disparo
+    luz(L, c, O.x, O.y, R * 1.9, .5); roda(L); L.scale(.42, 1); L.strokeStyle = c; for (const [r, l, o] of [[1, 2.6, 1], [.84, 1.2, .9], [.46, 1.6, .9]]) { L.globalAlpha = o; L.lineWidth = l; L.beginPath(); L.arc(0, 0, R * r, 0, 7); L.stroke(); }
+    L.rotate(t * 2.6); L.lineWidth = 1.5; for (const d of [0, PI2 / 6]) traco(L, [0, 1, 2, 3].map(k => [cos(d + k * PI2 / 3) * R * .84, sin(d + k * PI2 / 3) * R * .84]), 1.5);
+    L.strokeStyle = '#ffffff'; L.lineWidth = 2; for (let i = 0; i < 12; i++) { const g = i * PI2 / 12; L.beginPath(); L.moveTo(cos(g) * R * .88, sin(g) * R * .88); L.lineTo(cos(g + .12) * R * .96, sin(g + .12) * R * .96); L.stroke(); } L.restore();
+    if (t < .5) for (let i = 0; i < 30; i++) { const q = lim(t / .5 * 1.4 - rn(i) * .4), g = rn(i, 1) * PI2 + t * 3, r = (1 - suave(q)) * 46; if (q > 0 && q < 1) pt(L, i % 3 ? c : '#ffffff', O.x + cos(g) * r, O.y + sin(g) * r, 2, q); }
+    luz(L, '#ffffff', O.x, O.y, 7 + 12 * lim(t / .5) * (1 - some), lim(t / .3) * (1 - some));
+    if (v < 0) return; // batida: agua explode no alvo e escorre
+    const f = 1 - some, k = lim(v / .12); luz(L, '#2f9cff', x, ty, 58 * e, .5 * f); luz(L, '#ffffff', x, ty, 40 * e, lim(1 - v / .16));
+    for (const [cor, z] of [['#1f6cc6', 1.2], ['#3a9ae6', 1], ['#8fdcff', .74], ['#ffffff', .46]]) { B.fillStyle = cor; for (let i = 0; i < 15; i++) { const q = (t * 2.6 + rn(i)) % 1, g = ang + Math.PI + (rn(i, 1) - .5) * 4.6, r = (4 + q * 30) * e * k; bola(B, cor, x + cos(g) * r, ty + sin(g) * r * .95 + q * q * 12, 11 * e * z * f * k * (1 - q * .8)); } bola(B, cor, x, ty, 15 * e * z * k * f); } // borrifo volta contra o jato
+    for (let i = 0; i < 60; i++) { const n0 = rn(i) * .72, q = v - n0; if (q < 0 || q > .62) continue; const g = -.2 - rn(i, 1) * 2.75, z = 55 + rn(i, 2) * 105, X = x + cos(g) * z * q * e, Y = ty + sin(g) * z * q + 190 * q * q; if (Y < y + 5) bola(B, i % 3 ? '#8fdcff' : '#ffffff', X, Y, (1.2 + rn(i, 3) * 2) * (1 - q / .8)); }
+    for (let i = 0; i < 3; i++) { const q = (v - i * .2) / .7; if (q > 0 && q < 1) anel(L, i % 2 ? '#ffffff' : c, x, y + 3, 10 + sai(q) * 46 * e, 2.4 * (1 - q) + .6, 1 - q, .28); }
+  }
+  return { IMP, DUR, COR, brilho, desenha(m, B, L, t) { if (m.origem) return jato(B, L, t, m); const v = t - IMP[m.k], a = lim(t / .15) * lim((DUR[m.k] - .25 - t) / .35);
     m.alvos.forEach((q, n) => runas(L, COR[m.k], q.x, q.y, (m.k === 'cura' ? 28 : 40) * q.e, t, m.k === 'cura' ? a * .6 : a)); if (m.k === 'agua') onda(B, L, t, m);
     if (m.efk && m.k === 'agua' && v >= 0) return; // o golpe vem do Effekseer
     m.alvos.forEach((q, n) => { B.save(); L.save(); F[m.k](B, L, t, v, q, n, m.dir); B.restore(); L.restore(); }); } };

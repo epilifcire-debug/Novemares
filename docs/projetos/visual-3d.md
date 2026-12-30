@@ -1,5 +1,5 @@
 # Visual 3D (fim da pixel arte)
-Status: decidido pelo Eric em 30/12/2026; magias prontas na v0.21.0, arte em troca
+Status: decidido pelo Eric em 30/12/2026; lutas sem pixel na v0.22.0; falta o mapa
 
 ## Decisão
 O Sete Sinos é um jogo **com visual em 3D**. Não se faz mais arte nova em pixel. Este documento vale mais que os antigos quando falarem em pixel.
@@ -12,12 +12,13 @@ O Sete Sinos é um jogo **com visual em 3D**. Não se faz mais arte nova em pixe
 | Parte | Hoje no jogo | Falta |
 |---|---|---|
 | Magias de água, cura e escudo quebrado | Effekseer, sem pixel | ajustar depois do teste no celular |
-| Fogo, raio, vento, luz e terra | código, em 320x240 | refazer sem pixel |
-| Murilo | modelo 3D com ossos pronto; na tela ainda vira pixel | fotografar em alta |
-| Lívia e Ravi | estátuas 3D por pose; na tela ainda viram pixel | fotografar em alta; ossos para andar |
-| Ilha, vilas e castelo | pixel | modelar no Blender |
-| Cenários de luta | pixel | modelar no Blender |
-| Monstros e Mordrake | desenho reduzido para pixel | recortar de novo em alta |
+| Jato d'água | círculo acima da cabeça de quem lança e feixe até o alvo (`jato` em `magias.js`), por código | — |
+| Fogo, raio, vento, luz e terra | código, em 640x480, com bordas lisas | — |
+| Heróis na luta | fotos do modelo 3D em alta (3 pontos por ponto do jogo) | movimento com ossos |
+| Cenários de luta | 960x720, `art/r.c` e `art/post.py` | a praia perdeu o navio encalhado: o gerador antigo dela não foi guardado |
+| Chefes e Mordrake | desenho do Gemini em alta | — |
+| Monstros comuns | a arte nasceu em pixel; `alisa` em `monstros.py` arredonda | desenho novo no Gemini |
+| Ilha, vilas, castelo e gente no mapa | **pixel** | modelar no Blender |
 | Letra dos títulos (Pixelify Sans) e ícones | pixel | escolher outra |
 
 A última versão toda em pixel é a v0.20.0, commit `4ab98f7`.
@@ -26,7 +27,8 @@ A última versão toda em pixel é a v0.20.0, commit `4ab98f7`.
 - `site/efeitos.js` desenha em um canvas WebGL escondido, sobre uma cópia da cena, e devolve ao canvas do jogo. A cópia evita o quadro preto que a luz somada deixa em camada transparente.
 - Tabela `FX`: arquivo, tamanho, duração e velocidade. `EFK_INI` no `index.html`: quando cada efeito começa, para a coluna subir junto com o dano.
 - **Água:** a onda por código continua vindo de quem lançou; o golpe é a coluna. **Cura:** faíscas douradas junto das fitas de luz. **Escudo quebrado:** estouro no monstro.
-- Volta sozinho para a magia por código sem WebGL, se um arquivo não carregar, com movimento reduzido, ou se um efeito ficar abaixo de 24 quadros por segundo (até fechar o jogo).
+- Volta sozinho para a magia por código sem WebGL, se um arquivo não carregar, ou se três efeitos seguidos ficarem abaixo de 18 quadros por segundo (até fechar o jogo). Na v0.21.0 a trava era de um efeito só, abaixo de 24, e desligava também com movimento reduzido.
+- Abrir o jogo com `?diag` no fim do endereço mostra se o efeito está valendo no aparelho e a quantos quadros.
 - Peso: cerca de 0,7 MB compactado, carregado depois que o jogo abre e guardado para jogar sem internet.
 - Os binários em `site/fx/` terminam em `.wasm` porque há hospedagem que recusa `.efkefc`, `.efkmat` e `.efkmodel`.
 - Efeitos: exemplos do EffekseerForWebGL (MIT, `site/fx/LICENCA-effekseer.txt`), com três imagens reduzidas para 256 px.

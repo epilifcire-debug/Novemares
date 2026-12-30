@@ -18,7 +18,7 @@ if __name__=='__main__':
         h=620;grava(f'../site/art/r-{n}.webp',menor(o,round(o.shape[1]*h/o.shape[0]),h));print(n,H,W)
         x,y,l=dict(murilo=(530,20,720),livia=(560,60,700),ravi=(560,50,720))[n];grava(f'../site/art/r-{n}-rosto.webp',menor(o[y:y+l,x:x+l],168,168))
     # ---- batalha: 6 poses por heroi, na ordem parado, prepara, ataca, defende, dano, magia
-    FW,FH,D=112,92,2
+    FW,FH,D=112,92,3                                         # 3 = pontos da arte por ponto do jogo: a tela tem 960x720
     def figuras(arq):                                       # usada por 3d/folha6.py
         o=tira(arq);H,W=o.shape[:2]
         v=np.maximum(0,np.minimum(o[...,0],o[...,2])-o[...,1]-.03);o[...,0]-=v;o[...,2]-=v      # nenhuma roupa e rosa: tira o reflexo do fundo
@@ -37,18 +37,16 @@ if __name__=='__main__':
         assert len(L)==6,(n,len(L));e=ALT[n]/L[0].shape[0]*D;fr=[]
         for c in L:
             pes=np.nonzero(c[-max(4,int(L[0].shape[0]*.1)):,:,3]>.5)[1];cx=(pes.min()+pes.max())/2*e
-            t=menor(c,round(c.shape[1]*e),round(c.shape[0]*e));t[...,3]=t[...,3]>.5
-            t[...,:3]=np.clip(t[...,:3]+(t[...,:3]-cv2.GaussianBlur(t[...,:3],(0,0),1.1))*.7,0,1)   # a foto do 3D sai macia: firma o traco
+            t=menor(c,round(c.shape[1]*e),round(c.shape[0]*e));t[...,:3]=np.clip(t[...,:3]+(t[...,:3]-cv2.GaussianBlur(t[...,:3],(0,0),1))*.35,0,1)
             f=np.zeros((FH*D,FW*D,4),np.float32);X=round(FW*D/2-cx);Y=FH*D-3*D-t.shape[0]
             assert Y>=0 and X>=0 and X+t.shape[1]<=FW*D,(n,X,Y,t.shape);f[Y:Y+t.shape[0],X:X+t.shape[1]]=t;f[f[...,3]==0]=0
-            b=(cv2.dilate(f[...,3],np.array([[0,1,0],[1,1,1],[0,1,0]],np.uint8))>0)&(f[...,3]==0);f[b]=(.13,.07,.13,1)   # contorno, que o 3D nao tem
             fr.append(f)
-        im=np.clip(np.concatenate(fr,1),0,1);cv2.imwrite(f'../site/art/{n}.png',(im*255).round().astype(np.uint8))
+        im=np.clip(np.concatenate(fr,1),0,1);grava(f'../site/art/{n}.webp',im)
         h,s_,v=cv2.split(cv2.cvtColor(im[...,:3].astype(np.float32),cv2.COLOR_BGR2HSV));op=im[...,3]>0                # cores do 2o grau
         def pinta(m,H,S,V):
             m=m&op;h[m]=H;s_[m]=np.clip(S(s_[m]),0,1);v[m]=np.clip(V(v[m]),0,1)
         if n=='ravi':pinta((h>196)&(h<235)&(s_>.38)&(v<.62),348,lambda x:x*.95,lambda x:x*1.12);pinta((h>150)&(h<=196)&(s_>.25)&(v<.8),42,lambda x:x*1.15,lambda x:x*1.3)
-        boca=np.zeros_like(op);boca[92:105,4*224+104:4*224+126]=True                          # no dano ele grita: a boca nao vira azul como a capa
+        boca=np.zeros_like(op);boca[138:158,4*336+156:4*336+189]=True                          # no dano ele grita: a boca nao vira azul como a capa
         if n=='murilo':pinta((s_<.24)&(v>.27),44,lambda x:x*0+.46,lambda x:x*1.18);pinta(((h<14)|(h>346))&(s_>.6)&(v>.25)&~boca,222,lambda x:x*.85,lambda x:x*1.05)
         if n=='livia':pinta((h>205)&(h<235)&(s_>.45)&(v>.2),42,lambda x:x*.95,lambda x:x*1.45);pinta((s_<.2)&(v>.5),205,lambda x:x*.6+.34,lambda x:x)
-        c=cv2.cvtColor(cv2.merge([h,s_,v]),cv2.COLOR_HSV2BGR);cv2.imwrite(f'../site/art/{n}2.png',(np.dstack([np.clip(c,0,1),im[...,3]])*255).round().astype(np.uint8))
+        c=cv2.cvtColor(cv2.merge([h,s_,v]),cv2.COLOR_HSV2BGR);grava(f'../site/art/{n}2.webp',np.dstack([np.clip(c,0,1),im[...,3]]))
