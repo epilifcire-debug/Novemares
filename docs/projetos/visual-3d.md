@@ -1,12 +1,12 @@
 # Visual 3D (fim da pixel arte)
-Status: decidido pelo Eric em 30/12/2026; lutas sem pixel na v0.22.0; falta o mapa
+Status: decidido pelo Eric em 30/12/2026; lutas sem pixel na v0.22.0; monstros no Blender e menu novo na v0.23.0; falta o mapa
 
 ## Decisão
 O Sete Sinos é um jogo **com visual em 3D**. Não se faz mais arte nova em pixel. Este documento vale mais que os antigos quando falarem em pixel.
 
 **Como:** modelo 3D (Blender primeiro; Tripo para o que não sair bem nele) fotografado em alta e usado como imagem, com câmera fixa. É leve no celular e aproveita mapa, lutas, menus e progresso salvo. *Proposta, a confirmar com o Eric.* Alternativa: mundo 3D ao vivo, com câmera livre, que refaz mapa e lutas e pesa mais.
 
-**Monstros:** continuam desenho 2D do Gemini, em alta e sem virar pixel. É a mistura mais arriscada: testar um herói 3D ao lado de um monstro antes de trocar tudo.
+**Monstros:** feitos no Blender, a pedido do Eric (30/12/2026): os oito comuns e o Rei Javali, com 4 poses. Couraça-mãe, armadura, dragão e Mordrake continuam no desenho detalhado do Gemini, porque o modelo feito por código perderia detalhe; para virarem 3D, o caminho é o Tripo a partir do desenho, com o sim do Eric por causa dos créditos.
 
 ## Situação da arte
 | Parte | Hoje no jogo | Falta |
@@ -17,9 +17,9 @@ O Sete Sinos é um jogo **com visual em 3D**. Não se faz mais arte nova em pixe
 | Heróis na luta | fotos do modelo 3D em alta (3 pontos por ponto do jogo) | movimento com ossos |
 | Cenários de luta | 960x720, `art/r.c` e `art/post.py` | a praia perdeu o navio encalhado: o gerador antigo dela não foi guardado |
 | Chefes e Mordrake | desenho do Gemini em alta | — |
-| Monstros comuns | a arte nasceu em pixel; `alisa` em `monstros.py` arredonda | desenho novo no Gemini |
+| Monstros comuns e Rei Javali | modelados no Blender, 4 poses | pronto |
 | Ilha, vilas, castelo e gente no mapa | **pixel** | modelar no Blender |
-| Letra dos títulos (Pixelify Sans) e ícones | pixel | escolher outra |
+| Letra dos títulos e ícones | Grenze Gotisch e ícones em curva | pronto |
 
 A última versão toda em pixel é a v0.20.0, commit `4ab98f7`.
 
