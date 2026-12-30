@@ -24,7 +24,7 @@ localStorage `sete-sinos-2`: posição, nível, experiência, evolução, marcas
 
 ## Onde mexer
 - `art/ilha.py` + `art/ilha.c`: gera `ilha.png` (mapa) e `ilha-dados.png` (R,G = linha da base do objeto, para passar atrás dele; B = zona).
-- `art2d/`: monstros. `art/r.c`: cenários de batalha.
+- `art/r.c`: cenários de batalha.
 - `site/engine.js`: classes, golpes, nível, encontros. `site/mapa.js` (novo): andar, colisão, pessoas. `site/index.html`: telas.
 - `teste.js`: equilíbrio e caminho livre até todos os pontos. `shot.py`: joga o capítulo.
 

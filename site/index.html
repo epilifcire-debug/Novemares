@@ -54,8 +54,8 @@ html.calmo *,html.calmo *::before,html.calmo *::after{animation:none!important;t
   <ol id="fila" aria-label="Ordem dos turnos" hidden></ol>
   <img id="retrato" alt="" hidden>
   <div id="aviso" class="px" role="status" hidden></div>
-  <div id="carga" class="px" hidden><img src="art/sino.webp?v=0.27.0" alt="">Preparando a batalha</div>
-  <img id="arte" src="art/capa.webp?v=0.27.0" alt=""><div id="letreiro"><img src="art/sino.webp?v=0.27.0" alt=""><h1><img src="art/logo.webp?v=0.27.0" alt="Sete Sinos"></h1></div>
+  <div id="carga" class="px" hidden><img src="art/sino.webp?v=0.27.1" alt="">Preparando a batalha</div>
+  <img id="arte" src="art/capa.webp?v=0.27.1" alt=""><div id="letreiro"><img src="art/sino.webp?v=0.27.1" alt=""><h1><img src="art/logo.webp?v=0.27.1" alt="Sete Sinos"></h1></div>
   <button id="pausa" aria-label="Pausar e abrir o menu"><svg viewBox="0 0 24 24" fill="#fff6e3"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></button>
   <button id="som" aria-label="Ligar ou desligar o som" aria-pressed="true"></button>
 </section>
@@ -135,15 +135,15 @@ html.calmo *,html.calmo *::before,html.calmo *::after{animation:none!important;t
 <section id="painel"><p class="dica">Abrindo os portões…</p></section>
 </main>
 <dialog id="menu" aria-labelledby="tmenu"><div></div></dialog>
-<script src="engine.js?v=0.27.0"></script>
-<script src="ilha.js?v=0.27.0"></script>
-<script src="mapa.js?v=0.27.0"></script>
-<script src="magias.js?v=0.27.0"></script>
-<script src="efeitos.js?v=0.27.0"></script>
-<script src="sons.js?v=0.27.0"></script>
+<script src="engine.js?v=0.27.1"></script>
+<script src="ilha.js?v=0.27.1"></script>
+<script src="mapa.js?v=0.27.1"></script>
+<script src="magias.js?v=0.27.1"></script>
+<script src="efeitos.js?v=0.27.1"></script>
+<script src="sons.js?v=0.27.1"></script>
 <script>
 {
-const VERSAO='v0.27.0', $=s=>document.querySelector(s), painel=$('#painel'), cx=$('#tela').getContext('2d');
+const VERSAO='v0.27.1', $=s=>document.querySelector(s), painel=$('#painel'), cx=$('#tela').getContext('2d');
 let calmo=AJ.calmo;const D=$('#menu');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PE=`<p class="pe"><a href="https://www.efcsys.com">by: efcsys</a><br>${VERSAO}</p>`;
@@ -155,7 +155,7 @@ for(const k of['livia','ravi','murilo'])ROSTO[k+'2']=ROSTO[k];
 const PNG=new Set(['coruja','ilha-dados']);
 const img={}, branco={};
 let andou=0;
-const pega=(k,vez=0)=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{img[k]=i;andou++;progresso();ok()};i.onerror=()=>vez<3?setTimeout(()=>pega(k,vez+1).then(ok,no),500*2**vez):no(Error(k));i.src=`art/${k}.${PNG.has(k)?'png':'webp'}?v=0.27.0${vez?'&r='+vez:''}`});
+const pega=(k,vez=0)=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{img[k]=i;andou++;progresso();ok()};i.onerror=()=>vez<3?setTimeout(()=>pega(k,vez+1).then(ok,no),500*2**vez):no(Error(k));i.src=`art/${k}.${PNG.has(k)?'png':'webp'}?v=0.27.1${vez?'&r='+vez:''}`});
 const progresso=()=>{const p=$('#painel progress');if(p)p.value=andou};
 // só desiste se ficar 30 s sem chegar nada
 const carrega=Promise.race([new Promise((_,no)=>{let a=-1;const t=setInterval(()=>{if(andou===Object.keys(ART).length)clearInterval(t);else if(andou===a){clearInterval(t);no(Error('parou'))}a=andou},30000)}),Promise.all(Object.keys(ART).map(k=>pega(k)))]).then(()=>{for(const k in ART)if(ART[k]){const i=img[k],c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);branco[k]=c}});
@@ -320,7 +320,7 @@ function desMapa(s,dt){const t=!livreAndar&&vaga;palco.classList.toggle('esq',!t
  if(!calmo){cx.fillStyle='#fff';for(let i=0;i<70;i++){const a=(i*197+31)%MW,b=(i*331+57)%MH;if(a<X||a>X+320||b<Y||b>Y+240||celula(a,b)||!celulaMar(a,b))continue;const f=Math.sin(s*1.5+i*1.9);if(f>.2){cx.globalAlpha=(f-.2)*.6;cx.beginPath();cx.ellipse(a-X,b-Y,2+f*2.4,.55,0,0,7);cx.fill()}}cx.globalAlpha=1}
  if(livreAndar&&modo==='mapa')passeio(dt);
  if(!calmo)for(const g of GENTES)vagar(g,Math.min(dt,.05),t?null:sv);
- for(const c of CASAS)SERVICOS[c.casa].placas.forEach((q,i,l)=>cx.drawImage(img.placas,q*72,0,72,80,c.px-X-9+(i-(l.length-1)/2)*20,c.py-Y-35,18,20));
+ for(const c of CASAS)SERVICOS[c.casa].placas.forEach((q,i,l)=>cx.drawImage(img.placas,q*180,0,180,200,c.px-X-11.5+(i-(l.length-1)/2)*24,c.py-Y-39,23,25.5));
  const L=[];for(const g of GENTES)L.push([g.y,()=>{sombra(g.x,g.y,8);const i=PESSOAS[g.id].i;noMapa(img.gente,(i>>3)*288+(g.anda?Math.floor(g.passo/4)%8:8)*32,((i&7)*4+g.lado)*36,32,36,g.x,g.y+(calmo||g.anda?0:Math.sin(s*2.4+i)*-.35),X,Y,3,3);if(pertoDe?.id===g.id){const x=g.x-X,y=g.y-Y-37;cx.fillStyle='#fff6e3';cx.strokeStyle='#2a1712';cx.lineWidth=1;cx.beginPath();cx.moveTo(x-2,y+4);cx.lineTo(x,y+8);cx.lineTo(x+2,y+4);cx.roundRect?.(x-8,y-5,16,10,4);cx.stroke();cx.fill();cx.fillStyle='#8a2c3e';for(const k of[-4,0,4]){cx.beginPath();cx.arc(x+k,y,1.1,0,7);cx.fill()}}}]);
  for(const m of MONSTROS)if(!sv.feitos[m.id])L.push([m.y,()=>{const c=monMini[m.id];sombra(m.x,m.y,c.width*.12);noMapa(c,0,0,c.width/3,c.height/3,m.x,m.y+(calmo?0:Math.sin(s*3+m.x)*1.2),X,Y,2,3)}]);
  if(!t)L.push([sv.y,()=>{sombra(sv.x,sv.y,8);const anda=passo2>0,r=anda&&rapido,f=anda?Math.floor(caminho/(r?7.5:4.6))%8+(r?0:1):0;noMapa(img[(r?'corre':'anda')+(sv.evo.murilo?'2':'')],f*48,lado*48,48,48,sv.x,sv.y,X,Y,3,3)}]);
@@ -387,7 +387,7 @@ function convite(){musica('');cenaCapa();painel.innerHTML=`<div class="titulo"><
 function filme(){const f=$('#filme'),v=document.createElement('video'),b=f.querySelector('button');let fim=false;
  const sai=()=>{if(fim)return;fim=true;v.pause();v.removeAttribute('src');v.load();v.remove();f.hidden=true;document.removeEventListener('visibilitychange',olha);removeEventListener('keydown',tecla);try{localStorage[VIU]='1'}catch{}titulo();$('#ini').focus({preventScroll:true})};
  const olha=()=>{if(document.hidden)v.pause();else v.play().catch(sai)},tecla=e=>{if(e.key==='Escape')sai()};
- musica('');v.playsInline=true;v.muted=!som;v.src='abertura.mp4?v=0.27.0';v.onended=v.onerror=sai;b.onclick=sai;f.prepend(v);f.hidden=false;b.focus();document.addEventListener('visibilitychange',olha);addEventListener('keydown',tecla);v.play().catch(sai)}
+ musica('');v.playsInline=true;v.muted=!som;v.src='abertura.mp4?v=0.27.1';v.onended=v.onerror=sai;b.onclick=sai;f.prepend(v);f.hidden=false;b.focus();document.addEventListener('visibilitychange',olha);addEventListener('keydown',tecla);v.play().catch(sai)}
 let instala=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instala=e;const b=$('#instala');if(b)b.hidden=false});addEventListener('appinstalled',()=>{instala=null;const b=$('#instala');if(b)b.hidden=true});
 const iphone=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone&&!window.claude;
 function titulo(){cenaCapa();musica('reino');treino=false;const m=sv.comecou,n=sv.fim?1:0;
@@ -457,7 +457,7 @@ function itensTela(h,x){menuCheio(true);const at=sv.eq[h][x],v=heroi(h,sv).v,l=s
  scrollTo(0,0);painel.scrollTop=0;const volta=()=>{ecosTela();painel.querySelector(`[data-slot=${x}]`)?.scrollIntoView({block:'center'});painel.querySelector(`[data-slot=${x}]`)?.focus({preventScroll:true})};
  painel.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(b.dataset.i!==at){equipar(sv,h,x,b.dataset.i);fx('guarda');grava()}volta()});$('#volta3').onclick=volta}
 const ouroTxt=n=>`<span class="ouro">${icoTag('moeda')}${n}</span>`;
-const placaTag=n=>{const c=document.createElement('canvas');c.width=72;c.height=80;c.getContext('2d').drawImage(img.placas,n*72,0,72,80,0,0,72,80);return c};
+const placaTag=n=>{const c=document.createElement('canvas');c.width=180;c.height=200;c.getContext('2d').drawImage(img.placas,n*180,0,180,200,0,0,180,200);return c};
 const FALA_CASA={pousada:'Cama feita e sopa no fogo. Vão dormir ou só anotar a viagem no livro?',ferreiro:'Aço bom se conhece pelo som. Podem bater à vontade.',joias:'Pequenos no tamanho, grandes na sorte. Cada um leva dois.',magia:'Magia é ouvir antes de falar. Técnica de arma vocês pegam lutando; aqui eu ensino o resto.',bar:'O mural está cheio. Tragam os monstros a menos e eu pago as moedas.'};
 // uma tela só para as cinco casas; "recado" aparece no topo depois de cada ação
 function casaTela(c,recado){menuCheio(true);livreAndar=false;const S=SERVICOS[c.casa],k=c.casa;
