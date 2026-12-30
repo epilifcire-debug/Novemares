@@ -37,6 +37,8 @@ html.calmo *,html.calmo *::before,html.calmo *::after{animation:none!important;t
 #som svg,#pausa svg{width:24px;height:24px;filter:drop-shadow(0 1px 1px #0009)}
 /* no mapa, o canto direito é do mapa-múndi */#palco.esq #som{right:auto;left:2px}#palco.esq #pausa{right:auto;left:46px}
 #aviso{position:absolute;left:50%;top:50px;transform:translateX(-50%);background:#2a1322ee;border:2px solid var(--areia);border-radius:5px;padding:3px 14px;font-size:18px;white-space:nowrap;pointer-events:none}
+/* na luta a placa fica do lado do grupo, para nao cobrir o nome do inimigo */
+#fila:not([hidden])~#aviso{left:6px;transform:none;max-width:42%;padding:3px 10px;white-space:normal;line-height:1.1}
 #painel{flex:1;padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px}
 #carga{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;background:#1c0c17;color:var(--areia);font-size:22px;animation:entra .18s}
 #carga img{width:92px;transform-origin:50% 6%;animation:badala .5s ease-in-out infinite alternate}
@@ -51,8 +53,8 @@ html.calmo *,html.calmo *::before,html.calmo *::after{animation:none!important;t
   <ol id="fila" aria-label="Ordem dos turnos" hidden></ol>
   <img id="retrato" alt="" hidden>
   <div id="aviso" class="px" role="status" hidden></div>
-  <div id="carga" class="px" hidden><img src="art/sino.webp?v=0.26.0" alt="">Preparando a batalha</div>
-  <div id="letreiro"><img src="art/sino.webp?v=0.26.0" alt=""><h1>Sete Sinos</h1></div>
+  <div id="carga" class="px" hidden><img src="art/sino.webp?v=0.26.1" alt="">Preparando a batalha</div>
+  <div id="letreiro"><img src="art/sino.webp?v=0.26.1" alt=""><h1>Sete Sinos</h1></div>
   <button id="pausa" aria-label="Pausar e abrir o menu"><svg viewBox="0 0 24 24" fill="#fff6e3"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></button>
   <button id="som" aria-label="Ligar ou desligar o som" aria-pressed="true"></button>
 </section>
@@ -132,15 +134,15 @@ html.calmo *,html.calmo *::before,html.calmo *::after{animation:none!important;t
 <section id="painel"><p class="dica">Abrindo os portões…</p></section>
 </main>
 <dialog id="menu" aria-labelledby="tmenu"><div></div></dialog>
-<script src="engine.js?v=0.26.0"></script>
-<script src="ilha.js?v=0.26.0"></script>
-<script src="mapa.js?v=0.26.0"></script>
-<script src="magias.js?v=0.26.0"></script>
-<script src="efeitos.js?v=0.26.0"></script>
-<script src="sons.js?v=0.26.0"></script>
+<script src="engine.js?v=0.26.1"></script>
+<script src="ilha.js?v=0.26.1"></script>
+<script src="mapa.js?v=0.26.1"></script>
+<script src="magias.js?v=0.26.1"></script>
+<script src="efeitos.js?v=0.26.1"></script>
+<script src="sons.js?v=0.26.1"></script>
 <script>
 {
-const VERSAO='v0.26.0', $=s=>document.querySelector(s), painel=$('#painel'), cx=$('#tela').getContext('2d');
+const VERSAO='v0.26.1', $=s=>document.querySelector(s), painel=$('#painel'), cx=$('#tela').getContext('2d');
 let calmo=AJ.calmo;const D=$('#menu');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const PE=`<p class="pe"><a href="https://www.efcsys.com">by: efcsys</a><br>${VERSAO}</p>`;
@@ -152,7 +154,7 @@ for(const k of['livia','ravi','murilo'])ROSTO[k+'2']=ROSTO[k];
 const PNG=new Set(['coruja','ilha-dados']);
 const img={}, branco={};
 let andou=0;
-const pega=(k,vez=0)=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{img[k]=i;andou++;progresso();ok()};i.onerror=()=>vez<3?setTimeout(()=>pega(k,vez+1).then(ok,no),500*2**vez):no(Error(k));i.src=`art/${k}.${PNG.has(k)?'png':'webp'}?v=0.26.0${vez?'&r='+vez:''}`});
+const pega=(k,vez=0)=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>{img[k]=i;andou++;progresso();ok()};i.onerror=()=>vez<3?setTimeout(()=>pega(k,vez+1).then(ok,no),500*2**vez):no(Error(k));i.src=`art/${k}.${PNG.has(k)?'png':'webp'}?v=0.26.1${vez?'&r='+vez:''}`});
 const progresso=()=>{const p=$('#painel progress');if(p)p.value=andou};
 // só desiste se ficar 30 s sem chegar nada
 const carrega=Promise.race([new Promise((_,no)=>{let a=-1;const t=setInterval(()=>{if(andou===Object.keys(ART).length)clearInterval(t);else if(andou===a){clearInterval(t);no(Error('parou'))}a=andou},30000)}),Promise.all(Object.keys(ART).map(k=>pega(k)))]).then(()=>{for(const k in ART)if(ART[k]){const i=img[k],c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);branco[k]=c}});
@@ -260,7 +262,7 @@ function desGolpes(dt){golpes=golpes.filter(g=>(g.t+=dt)<DUR[g.k]);for(const g o
 const COR_NV={vermelho:'#ff6a55',amarelo:'#ffe45c',branco:'#fff',verde:'#8fe39a'};
 // linha do primeiro pixel do monstro parado, para o nome ficar logo acima da cabeca
 const topos={};function topo(k){if(topos[k]==null){const[w,h,,D=1]=ART[k],e=document.createElement('canvas');e.width=w*D;e.height=h*D;const g=e.getContext('2d');g.drawImage(img[k],0,0);const d=g.getImageData(0,0,e.width,e.height).data;let i=3;while(i<d.length&&d[i]<128)i+=4;topos[k]=Math.floor((i>>2)/e.width)/D}return topos[k]}
-function nomeNv(a){const u=a.x,s=u.nome+(u.nv?' Nv '+u.nv:'');cx.font='700 12px "Barlow Semi Condensed",sans-serif';cx.textAlign='center';const m=cx.measureText(s).width/2+3,x=Math.max(m,Math.min(320-m,a.bx)),y=Math.max(46,a.by-ART[a.arte][1]+topo(a.arte)-3);cx.lineJoin='round';cx.lineWidth=3.5;cx.strokeStyle='#1a1028';cx.strokeText(s,x,y);cx.fillStyle=COR_NV[u.cor]||'#fff';cx.fillText(s,x,y)}
+function nomeNv(a){const u=a.x,s=u.nome+(u.nv?' Nv '+u.nv:'');cx.font='700 12px "Barlow Semi Condensed",sans-serif';cx.textAlign='center';const m=cx.measureText(s).width/2+3,x=Math.max(m,Math.min(320-m,a.bx)),y=Math.max(46,42*320/(cx.canvas.clientWidth||320)+12,a.by-ART[a.arte][1]+topo(a.arte)-3);cx.lineJoin='round';cx.lineWidth=3.5;cx.strokeStyle='#1a1028';cx.strokeText(s,x,y);cx.fillStyle=COR_NV[u.cor]||'#fff';cx.fillText(s,x,y)}
 function ficha(a){nomeNv(a);const u=a.x,L=u.fraco.length*12+20,x=Math.max(2,Math.min(318-L,Math.round(a.bx-L/2))),y=Math.min(222,a.by+4);
  cx.globalAlpha=1-a.some;cx.fillStyle='#2a1322';cx.fillRect(x,y,L,14);cx.fillStyle=u.quebrado?'#f0a53e':'#f3e2ba';cx.fillRect(x,y,18,14);cx.fillStyle='#1a1028';cx.font='700 12px "Barlow Semi Condensed",sans-serif';cx.textAlign='center';cx.fillText(u.quebrado?'×':u.escudo,x+9,y+11);
  u.fraco.forEach((t,i)=>cx.drawImage(ico[u.visto.includes(t)?t:'duvida'],x+20+i*12,y+1,12,12));cx.fillStyle='#190914';cx.fillRect(x,y+14,L,3);cx.fillStyle='#f0a53e';cx.fillRect(x,y+14,L*u.hp/u.max,3);cx.globalAlpha=1}
@@ -384,11 +386,11 @@ function convite(){musica('');cenaCapa();painel.innerHTML=`<div class="titulo"><
 function filme(){const f=$('#filme'),v=document.createElement('video'),b=f.querySelector('button');let fim=false;
  const sai=()=>{if(fim)return;fim=true;v.pause();v.removeAttribute('src');v.load();v.remove();f.hidden=true;document.removeEventListener('visibilitychange',olha);removeEventListener('keydown',tecla);try{localStorage[VIU]='1'}catch{}titulo();$('#ini').focus({preventScroll:true})};
  const olha=()=>{if(document.hidden)v.pause();else v.play().catch(sai)},tecla=e=>{if(e.key==='Escape')sai()};
- musica('');v.playsInline=true;v.muted=!som;v.src='abertura.mp4?v=0.26.0';v.onended=v.onerror=sai;b.onclick=sai;f.prepend(v);f.hidden=false;b.focus();document.addEventListener('visibilitychange',olha);addEventListener('keydown',tecla);v.play().catch(sai)}
+ musica('');v.playsInline=true;v.muted=!som;v.src='abertura.mp4?v=0.26.1';v.onended=v.onerror=sai;b.onclick=sai;f.prepend(v);f.hidden=false;b.focus();document.addEventListener('visibilitychange',olha);addEventListener('keydown',tecla);v.play().catch(sai)}
 let instala=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instala=e;const b=$('#instala');if(b)b.hidden=false});addEventListener('appinstalled',()=>{instala=null;const b=$('#instala');if(b)b.hidden=true});
 const iphone=/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone&&!window.claude;
 function titulo(){cenaCapa();musica('reino');treino=false;const m=sv.comecou,n=sv.fim?1:0;
- painel.innerHTML=`<div class="titulo"><p class="sinos">${Array.from({length:7},(_,i)=>`<img src="art/sino.webp?v=0.26.0" alt="" class="${i<n?'toca':''}">`).join('')}<span>${n?'1 de 7 sinos tocando':'Todos em silêncio'}</span></p><button class="forte" id="ini">${m?'Continuar':'Começar'}<small style="display:block;font-size:15px">${m?`Capítulo 1, grupo no nível ${Math.max(...Object.values(sv.nv))}`:'Capítulo 1: o sino que se calou'}</small></button><div class="dois"><button id="treino">Treinar<small>Contra o vilão final</small></button><button id="rever">Ver a abertura<small>Tem luzes piscando</small></button><button id="como">Como se joga</button><button id="ajustes">Ajustes</button></div><button id="instala" style="text-align:center" ${instala?'':'hidden'}>Instalar no celular</button></div>${PE}`;
+ painel.innerHTML=`<div class="titulo"><p class="sinos">${Array.from({length:7},(_,i)=>`<img src="art/sino.webp?v=0.26.1" alt="" class="${i<n?'toca':''}">`).join('')}<span>${n?'1 de 7 sinos tocando':'Todos em silêncio'}</span></p><button class="forte" id="ini">${m?'Continuar':'Começar'}<small style="display:block;font-size:15px">${m?`Capítulo 1, grupo no nível ${Math.max(...Object.values(sv.nv))}`:'Capítulo 1: o sino que se calou'}</small></button><div class="dois"><button id="treino">Treinar<small>Contra o vilão final</small></button><button id="rever">Ver a abertura<small>Tem luzes piscando</small></button><button id="como">Como se joga</button><button id="ajustes">Ajustes</button></div><button id="instala" style="text-align:center" ${instala?'':'hidden'}>Instalar no celular</button></div>${PE}`;
  $('#rever').onclick=filme;$('#instala').onclick=()=>{instala?.prompt();instala=null;$('#instala').hidden=true};$('#como').onclick=()=>abreMenu('como');$('#ajustes').onclick=()=>abreMenu('ajustes');
  $('#treino').onclick=()=>{treino=true;encontro(TREINO)};$('#ini').onclick=()=>m?mapa():fichaTela(sv)}
 
