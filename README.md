@@ -6,8 +6,8 @@ RPG original de fantasia medieval **com visual em 3D**, exploração em mapa e b
 
 - `site/`: o jogo (HTML, CSS e JavaScript, sem etapa de build). Abra com `python3 -m http.server 8123 --directory site`.
 - `site/engine.js`: status, níveis, itens, regras de combate, classes, golpes e monstros. `site/mapa.js`: ilha, moradores e história.
-- `arte-gemini/`: artes originais dos heróis e os scripts que recortam para o jogo (`corta.py`, `monstros.py` para os quatro chefes grandes; `3d/mapa.py` faz o Murilo do mapa e `3d/povo.py`, os moradores).
-- `arte-gemini/blender/`: `monstros3d.py` modela no Blender os oito monstros comuns e o Rei Javali, 4 poses cada; `folhas3d.py` monta as folhas e imprime as medidas de `ART` e `ROSTO`; `sino.py` faz o sino do menu. Precisa de `pip install bpy`; tudo leva uns 5 minutos.
+- `arte-gemini/`: artes originais dos heróis e os scripts que recortam para o jogo (`corta.py`, `monstros.py` e `chefes.py` para os chefes; `3d/mapa.py` faz o Murilo do mapa e `3d/povo.py`, os moradores).
+- `arte-gemini/blender/`: `monstros3d.py` modela no Blender os oito monstros comuns, 4 poses cada (o Rei Javali e a Couraça-mãe dali foram testes, fora do jogo); `folhas3d.py` monta as folhas e imprime as medidas de `ART` e `ROSTO`; `sino.py` faz o sino do menu. Precisa de `pip install bpy`; tudo leva uns 5 minutos.
 - `art/`: a ilha (`ilha.py` faz as regras, `ilha3d.py` fotografa no Blender, `fatias.py` corta) e os cenários de luta. `art2d/`: placas das casas.
 - `docs/projetos/`: planos e revisões.
 - `node teste.js`: equilíbrio, mapa, salvo e encontros. `testes-tela/`: partidas automáticas no tamanho de celular.

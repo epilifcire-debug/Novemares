@@ -1,7 +1,7 @@
 # Junta as poses de /tmp/m3d numa folha por monstro, com contorno, e imprime as medidas para ART e ROSTO (site/index.html).
 import json
 from PIL import Image,ImageFilter,ImageChops
-D=3;CARA=dict(slime=46,goblin=46,lagarto=48,caramujo=44,caranguejo=52,esqueleto=40,arqueiro=40,javali=48,javalirei=58)
+D=3;CARA=dict(slime=46,goblin=46,lagarto=48,caramujo=44,caranguejo=52,esqueleto=40,arqueiro=40,javali=48)
 A=[];Rr=[]
 for k,lado in CARA.items():
     P=[]
