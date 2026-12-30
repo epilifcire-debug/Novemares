@@ -2,11 +2,12 @@
 
 RPG original de fantasia medieval **com visual em 3D**, exploração em mapa e batalha por turnos. Capítulo 1 jogável.
 
-> Desde 30/12/2026 o jogo é 3D: a pixel arte saiu do projeto. Lutas, ilha, vilas e moradores já estão sem pixel; faltam alguns ícones e a letra dos títulos. Plano e situação: `docs/projetos/visual-3d.md`.
+> Desde 30/12/2026 o jogo é 3D: a pixel arte saiu do projeto. Lutas, ilha, vilas e moradores já estão sem pixel. Plano e situação: `docs/projetos/visual-3d.md`.
 
 - `site/`: o jogo (HTML, CSS e JavaScript, sem etapa de build). Abra com `python3 -m http.server 8123 --directory site`.
 - `site/engine.js`: status, níveis, itens, regras de combate, classes, golpes e monstros. `site/mapa.js`: ilha, moradores e história.
-- `arte-gemini/`: artes originais dos heróis e os scripts que recortam para o jogo (`corta.py`, `monstros.py`; `3d/mapa.py` faz o Murilo do mapa e `3d/povo.py`, os moradores).
+- `arte-gemini/`: artes originais dos heróis e os scripts que recortam para o jogo (`corta.py`, `monstros.py` para os quatro chefes grandes; `3d/mapa.py` faz o Murilo do mapa e `3d/povo.py`, os moradores).
+- `arte-gemini/blender/`: `monstros3d.py` modela no Blender os oito monstros comuns e o Rei Javali, 4 poses cada; `folhas3d.py` monta as folhas e imprime as medidas de `ART` e `ROSTO`; `sino.py` faz o sino do menu. Precisa de `pip install bpy`; tudo leva uns 5 minutos.
 - `art/`: a ilha (`ilha.py` faz as regras, `ilha3d.py` fotografa no Blender, `fatias.py` corta) e os cenários de luta. `art2d/`: placas das casas.
 - `docs/projetos/`: planos e revisões.
 - `node teste.js`: equilíbrio, mapa, salvo e encontros. `testes-tela/`: partidas automáticas no tamanho de celular.
@@ -19,6 +20,11 @@ O jogo não usa servidor nem variáveis de ambiente: o progresso fica no navegad
 Base dos primeiros bonecos em pixel art: nb3-pixel-character-craft (arte CC0).
 
 by: efcsys, https://www.efcsys.com
+
+## Menu e ajustes (v0.23.0)
+Capa com a cena do reino, pausa (botão, Esc ou voltar do Android), Como se joga e Ajustes: música, efeitos, reduzir movimento e texto maior, salvos no aparelho em `sete-sinos-ajustes`. A janela aberta para o tempo da luta. Sair no meio da luta volta ao ponto da ilha onde ela começou. Teste: `testes-tela/shot_menu.py`.
+
+Letras Grenze Gotisch e Barlow Semi Condensed (licença SIL OFL 1.1), guardadas em `site/fontes/` para abrir sem internet.
 
 ## Magias (v0.22.0)
 - `site/efeitos.js` e `site/fx/`: água, cura e escudo quebrado no Effekseer, com volta automática para a magia por código. Conferir: `python3 testes-tela/shot_effekseer.py`. Diagnóstico no aparelho: abrir com `?diag`.

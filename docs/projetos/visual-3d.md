@@ -1,12 +1,12 @@
 # Visual 3D (fim da pixel arte)
-Status: decidido pelo Eric em 30/12/2026; lutas sem pixel na v0.22.0; ilha, vilas e moradores na v0.23.0
+Status: decidido pelo Eric em 30/12/2026; lutas sem pixel na v0.22.0; monstros no Blender e menu novo na v0.23.0; ilha, vilas e moradores na v0.24.0
 
 ## Decisão
 O Sete Sinos é um jogo **com visual em 3D**. Não se faz mais arte nova em pixel. Este documento vale mais que os antigos quando falarem em pixel.
 
 **Como:** modelo 3D (Blender primeiro; Tripo para o que não sair bem nele) fotografado em alta e usado como imagem, com câmera fixa. É leve no celular e aproveita mapa, lutas, menus e progresso salvo. *Proposta, a confirmar com o Eric.* Alternativa: mundo 3D ao vivo, com câmera livre, que refaz mapa e lutas e pesa mais.
 
-**Monstros:** continuam desenho 2D do Gemini, em alta e sem virar pixel. É a mistura mais arriscada: testar um herói 3D ao lado de um monstro antes de trocar tudo.
+**Monstros:** feitos no Blender, a pedido do Eric (30/12/2026): os oito comuns e o Rei Javali, com 4 poses. Couraça-mãe, armadura, dragão e Mordrake continuam no desenho detalhado do Gemini, porque o modelo feito por código perderia detalhe; para virarem 3D, o caminho é o Tripo a partir do desenho, com o sim do Eric por causa dos créditos.
 
 ## Situação da arte
 | Parte | Hoje no jogo | Falta |
@@ -17,14 +17,14 @@ O Sete Sinos é um jogo **com visual em 3D**. Não se faz mais arte nova em pixe
 | Heróis na luta | fotos do modelo 3D em alta (3 pontos por ponto do jogo) | movimento com ossos |
 | Cenários de luta | 960x720, `art/r.c` e `art/post.py` | a praia perdeu o navio encalhado: o gerador antigo dela não foi guardado |
 | Chefes e Mordrake | desenho do Gemini em alta | — |
-| Monstros comuns | a arte nasceu em pixel; `alisa` em `monstros.py` arredonda | desenho novo no Gemini |
+| Monstros comuns e Rei Javali | modelados no Blender, 4 poses | pronto |
 | Ilha, vilas e castelo | foto do Blender a 3 pontos por ponto do jogo | — |
 | Murilo e os 15 moradores no mapa | modelos 3D em alta (`3d/mapa.py`, `3d/povo.py`) | Lívia e Ravi não aparecem no mapa |
-| Letra dos títulos (Pixelify Sans) e ícones | pixel | escolher outra |
+| Letra dos títulos e ícones | Grenze Gotisch e ícones em curva | pronto |
 
 A última versão toda em pixel é a v0.20.0, commit `4ab98f7`.
 
-## Ilha (v0.23.0)
+## Ilha (v0.24.0)
 Técnicas dos vídeos que o Eric mandou em 30/12/2026, gravadas na foto: ruído procedural, relevo, rugosidade, luz de fim de tarde, luzes práticas, sombra suave, oclusão, luz atravessando as folhas, 175 mil tufos de grama e correção de cor.
 ```
 cd art && python3 ilha.py                                   # regras e site/ilha.js
@@ -35,8 +35,8 @@ python3 fatias.py /tmp/ilha48.png /tmp/base32.png           # 16 blocos, miniatu
 - Teste rápido de um pedaço: `ilha3d.py /tmp/t.png 48 24 19 26 42 48` (x0 z0 x1 z1 em quadros).
 - **Colisão, caminhos e posições não mudaram:** saem dos mesmos dados.
 - `blocos` desenha só o que a câmera vê. `luzes` faz lampião, janela e tocha tremularem. `desVida` tem 36 lugares fixos para fumaça, folha, vaga-lume e borboleta. Com movimento reduzido, ficam parados.
-- **Mapa-múndi** (`mundi`), no canto de cima à direita: seta com a posição e a direção do Murilo, moldura do que está na tela, monstros em vermelho. Teste: `testes-tela/shot_mundi.py`. O botão de som vai para a esquerda enquanto se anda.
-- Medida: `testes-tela/shot_ilha.py`. Quadro do mapa em 2,0 ms (antes 2,1 ms, no computador de teste); artes de 3,1 para 4,3 MB. Falta medir em celular de verdade.
+- **Mapa-múndi** (`mundi`), no canto de cima à direita: seta com a posição e a direção do Murilo, moldura do que está na tela, monstros em vermelho. Teste: `testes-tela/shot_mundi.py`. Os botões de som e pausa vão para a esquerda enquanto se anda.
+- Medida: `testes-tela/shot_ilha.py`. Quadro do mapa entre 2,0 e 2,6 ms (antes 2,1 ms, no computador de teste); artes de 3,1 para 4,5 MB, já com os monstros novos. Falta medir em celular de verdade.
 - O gerador antigo em pixel (`ilha.c`, `gente.py`) saiu; está na v0.22.0, commit `6d9b4dc`.
 
 ## Effekseer (v0.21.0)
